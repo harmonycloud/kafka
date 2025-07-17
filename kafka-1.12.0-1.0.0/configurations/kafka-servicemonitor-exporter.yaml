@@ -1,0 +1,27 @@
+apiVersion: middleware.cn/v1
+kind: MiddlewareConfiguration
+metadata:
+  name: kafka-servicemonitor-exporter
+spec:
+  template: |
+    apiVersion: monitoring.coreos.com/v1
+    kind: ServiceMonitor
+    metadata:
+      generation: 1
+      labels:
+        app: {{ .Globe.Name }}-broker-exporter-monitor
+      name: {{ .Globe.Name }}-broker-exporter-monitor
+    spec:
+      endpoints:
+        - interval: 30s
+          port: tcp
+          scheme: http
+          relabelings:
+          - replacement: kafka
+            targetLabel: middleware
+          - sourceLabels: [service]
+            replacement: {{ .Globe.Name }}
+            targetLabel: service
+      selector:
+        matchLabels:
+          app: {{ .Globe.Name }}-exporter

@@ -1,0 +1,23 @@
+{{- if  .Capabilities.APIVersions.Has "monitoring.coreos.com/v1" }}
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  generation: 1
+  labels:
+    app: {{ include "kafka-hc.fullname" . }}-broker-exporter-monitor
+  name: {{ include "kafka-hc.fullname" . }}-broker-exporter-monitor
+spec:
+  endpoints:
+    - interval: 30s
+      port: tcp
+      scheme: http
+      relabelings:
+      - replacement: kafka
+        targetLabel: middleware
+      - sourceLabels: [service]
+        replacement: {{ include "kafka-hc.fullname" . }}
+        targetLabel: service
+  selector:
+    matchLabels:
+      app: {{ include "kafka-hc.fullname" . }}-exporter
+{{- end }}

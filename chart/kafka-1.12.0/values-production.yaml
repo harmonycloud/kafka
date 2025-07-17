@@ -1,0 +1,15 @@
+resources:
+  requests:
+    cpu: "1"
+    memory: 4Gi
+  limits:
+    cpu: "1"
+    memory: 4Gi
+
+# Java 堆大小建议设置Pod 内存limit 的50%
+jvm:
+  memory: 2G
+
+zookeeper:
+  address: zookeeper-client.default.svc
+  port: 2181

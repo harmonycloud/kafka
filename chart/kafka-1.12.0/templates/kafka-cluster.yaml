@@ -1,0 +1,363 @@
+apiVersion: kafka.middleware.hc.cn/v1alpha1
+kind: KafkaCluster
+metadata:
+  name: {{ include "kafka-hc.fullname" . }}
+spec:
+  statefulsetComponent:
+    broker:
+      spec:
+        template:
+          metadata:
+            {{- with .Values.annotations }}
+            annotations:
+            {{- toYaml . | nindent 15 }}
+            {{- end }}
+            {{- with .Values.labels }}
+            labels:
+            {{- toYaml . | nindent 15 }}
+            {{- end }}
+          spec:
+            {{- if eq .Values.activeActive.enable true}}
+            serviceAccountName: {{ include "kafka-hc.fullname" . }}-sa
+            {{- end }}
+            {{- include "middlware.topologyDistribution" . | indent 12 -}}
+          {{- with .Values.statefulSetConfiguration }}
+          {{- toYaml . | nindent 12 }}
+          {{- end }}
+            initContainers:
+            - command:
+              - /bin/bash
+              - /init.sh
+              env:
+              - name: PodIP
+                valueFrom:
+                  fieldRef:
+                    apiVersion: v1
+                    fieldPath: status.podIP
+              - name: PodName
+                valueFrom:
+                  fieldRef:
+                    apiVersion: v1
+                    fieldPath: metadata.name
+              - name: NodeName
+                valueFrom:
+                  fieldRef:
+                    apiVersion: v1
+                    fieldPath: spec.nodeName
+              {{- if eq .Values.activeActive.enable true }}
+              - name: ActiveActive
+                value: "true"
+              {{- end }}
+              - name: KafkaVersion
+                value: kafka_2.13-{{ .Values.version }}
+              - name: EnableCruiseControl
+                {{- if contains "3.9" .Values.version }}
+                value: "false"
+                {{- else }}
+                value: "{{ .Values.cruiseControl.enable }}"
+                {{- end }}
+              - name: EnableExternal
+                value: "{{ .Values.external.enable }}"
+              - name: ExternalAddress
+                value: "{{ .Values.external.externalIPAddress }}"
+              - name: EnableSASL
+                value: "{{ .Values.sasl.saslEnable }}"
+              - name: Mechanisms
+                value: "{{ .Values.sasl.mechanisms }}"
+              - name: BrokerUser
+                value: "{{ .Values.sasl.brokerAccount.user }}"
+              - name: BrokerPwd
+                value: "{{ .Values.sasl.brokerAccount.password }}"
+              {{- if .Values.zookeeper.path }}
+              - name: Zookeeper
+                value: {{ .Values.zookeeper.address }}:{{ .Values.zookeeper.port }}/{{ .Values.zookeeper.path }}
+              {{- else }}
+              - name: Zookeeper
+                value: {{ .Values.zookeeper.address }}:{{ .Values.zookeeper.port }}
+              {{- end }}
+              imagePullPolicy: IfNotPresent
+              image: {{ .Values.image.repository }}/kafka-init:{{ .Values.image.initImageTag }}
+              name: init
+              {{- if and .Values.sasl.saslEnable (eq .Values.sasl.mechanisms "SCRAM-SHA-256") }}
+              resources:
+                limits:
+                  cpu: 1000m
+                  memory: 1Gi
+                requests:
+                  cpu: 1000m
+                  memory: 1Gi
+              {{- else }}
+              resources:
+                limits:
+                  cpu: 50m
+                  memory: 100Mi
+                requests:
+                  cpu: 50m
+                  memory: 100Mi
+              {{- end }}
+              terminationMessagePath: /dev/termination-log
+              terminationMessagePolicy: File
+              volumeMounts:
+              - mountPath: /opt/kafka-logs
+                name: kafka-message-data-volume
+              - mountPath: /opt/kafka-logs/server.properties.tmp
+                name: kafka-config-volume
+                subPath: server.properties.tmp
+            - command: ["/sbin/sysctl"]
+              args: ["-w", "vm.max_map_count=262144","net.core.somaxconn=32768"]
+              image: {{ .Values.image.repository }}/busybox:1.0
+              imagePullPolicy: IfNotPresent
+              name: kernel-init
+              resources:
+                limits:
+                  cpu: 50m
+                  memory: 100Mi
+                requests:
+                  cpu: 50m
+                  memory: 100Mi
+              securityContext:
+                privileged: true
+              terminationMessagePath: /dev/termination-log
+              terminationMessagePolicy: File
+  deploymentComponent:
+    manager:
+      spec:
+        template:
+          metadata:
+            {{- with .Values.annotations }}
+            annotations:
+            {{- toYaml . | nindent 15 }}
+            {{- end }}
+            {{- with .Values.labels }}
+            labels:
+            {{- toYaml . | nindent 15 }}
+            {{- end }}
+          spec:
+          {{- with .Values.managerDeploymentConfiguration }}
+          {{- toYaml . | nindent 13 }}
+          {{- end }}
+          {{- if empty .Values.managerDeploymentConfiguration }}
+          {{- with .Values.tolerations }}
+            tolerations:
+          {{- toYaml . | nindent 15 }}
+          {{- end }}
+          {{- with .Values.nodeAffinity }}
+            affinity:
+              nodeAffinity:
+                {{- toYaml . | nindent 16 }}
+          {{- end }}
+          {{- end }}
+    exporter:
+      spec:
+        template:
+          metadata:
+            {{- with .Values.annotations }}
+            annotations:
+            {{- toYaml . | nindent 15 }}
+            {{- end }}
+            {{- with .Values.labels }}
+            labels:
+            {{- toYaml . | nindent 15 }}
+            {{- end }}
+          spec:
+          {{- with .Values.exporterDeploymentConfiguration }}
+          {{- toYaml . | nindent 15 }}
+          {{- end }}
+          {{- if empty .Values.exporterDeploymentConfiguration }}
+          {{- with .Values.tolerations }}
+            tolerations:
+          {{- toYaml . | nindent 15 }}
+          {{- end }}
+          {{- with .Values.nodeAffinity }}
+            affinity:
+              nodeAffinity:
+                {{- toYaml . | nindent 16 }}
+          {{- end }}
+          {{- end }}
+    cruiseControl:
+      spec:
+        template:
+          metadata:
+            {{- with .Values.annotations }}
+            annotations:
+            {{- toYaml . | nindent 15 }}
+            {{- end }}
+            {{- with .Values.labels }}
+            labels:
+            {{- toYaml . | nindent 15 }}
+            {{- end }}
+          spec:
+          {{- with .Values.cruiseControlDeploymentConfiguration }}
+          {{- toYaml . | nindent 15 }}
+          {{- end }}
+          {{- if empty .Values.cruiseControlDeploymentConfiguration }}
+          {{- with .Values.tolerations }}
+            tolerations:
+          {{- toYaml . | nindent 15 }}
+          {{- end }}
+          {{- with .Values.nodeAffinity }}
+            affinity:
+              nodeAffinity:
+                {{- toYaml . | nindent 16 }}
+          {{- end }}
+          {{- end }}
+  {{- with .Values.nodeSelector }}
+  nodeSelector:
+    {{- toYaml . | nindent 8 }}
+  {{- end }}
+  {{- if contains "2.6" .Values.version }}
+  version: kafka_2.13-2.6.0
+  {{- else if contains "2.7" .Values.version }}
+  version: kafka_2.13-2.7.2
+  {{- else if contains "3.1" .Values.version }}
+  version: kafka_2.13-3.1.0
+  {{- else if contains "3.7" .Values.version }}
+  version: kafka_2.13-3.7.0
+  {{- else }}
+  version: kafka_2.13-3.9.1
+  {{- end }}
+  env:
+  - name: TZ
+    value: Asia/Shanghai
+{{- if ((((.Values.logging).collection).stdout).enabled) }}
+  - name: aliyun_logs_middlewarestdout
+    value: stdout
+  - name: aliyun_logs_middlewarestdout_tags
+    value: middleware_name={{ include "kafka-hc.fullname" . }}
+{{- end }}
+{{- if ((((.Values.logging).collection).filelog).enabled) }}
+  - name: aliyun_logs_middlewarelogstash
+    value: /opt/kafka-logs/filelogs/*.log
+  - name: aliyun_logs_middlewarelogstash_tags
+    value: middleware_name={{ include "kafka-hc.fullname" . }}
+{{- end }}
+  imagePolicy: {{ .Values.image.pullPolicy }}
+  {{- if contains "2.6" .Values.version }}
+  brokerImage: {{ .Values.image.repository }}/kafka:{{ .Values.image.brokerImageTag_26 }}
+  {{- else if contains "2.7" .Values.version }}
+  brokerImage: {{ .Values.image.repository }}/kafka:{{ .Values.image.brokerImageTag_27 }}
+  {{- else if contains "3.1" .Values.version }}
+  brokerImage: {{ .Values.image.repository }}/kafka:{{ .Values.image.brokerImageTag_3 }}
+  {{- else if contains "3.7" .Values.version }}
+  brokerImage: {{ .Values.image.repository }}/kafka:{{ .Values.image.brokerImageTag_37 }}
+  {{- else }}
+  brokerImage: {{ .Values.image.repository }}/kafka:{{ .Values.image.brokerImageTag_39 }}
+  {{- end }}
+  initImage: {{ .Values.image.repository }}/kafka-init:{{ .Values.image.initImageTag }}
+  brokerCmNm: {{ include "kafka-hc.fullname" . }}-kafka-config
+  brokerLogCmNm: {{ include "kafka-hc.fullname" . }}-kafka-log4j
+  cruiseControl:
+    {{- if contains "3.9" .Values.version }}
+    enable: false
+    {{- else }}
+    enable: {{ .Values.cruiseControl.enable }}
+    {{- end }}
+    replicas: {{ .Values.cruiseControl.replicas }}
+    {{- if .Values.cruiseControl.jvm }}
+    jvm: {{ .Values.cruiseControl.jvm }}
+    {{- else }}
+    {{- $ccMemRequest := regexFind "[0-9]*" .Values.cruiseControl.resources.requests.memory }}
+    {{- if contains "G" .Values.cruiseControl.resources.requests.memory }}
+    {{- if eq $ccMemRequest "1" }}
+    jvm: 512M
+    {{- else }}
+    jvm: {{ div $ccMemRequest 2 }}G
+    {{- end }}
+    {{- else }}
+    jvm: {{ div $ccMemRequest 2 }}M
+    {{- end }}
+    {{- end }}
+    cruiseControlImage: {{ .Values.image.repository }}/cruise-control:{{ .Values.image.cruiseControlTag }}
+    cruiseControlCmNm: {{ include "kafka-hc.fullname" . }}-cruise-control-config
+    cruiseControlCapacityCmNm: {{ include "kafka-hc.fullname" . }}-cruise-control-capacity-config
+    cruiseControlLogCmNm: {{ include "kafka-hc.fullname" . }}-cruise-control-log-config
+    {{- with .Values.cruiseControl.resources }}
+    resources:
+    {{- toYaml . | nindent 15 }}
+    {{- end }}
+  brokerLivenessProbe:
+    failureThreshold: {{ int .Values.brokerProbe.livenessProbe.failureThreshold }}
+    initialDelaySeconds: {{ int .Values.brokerProbe.livenessProbe.initialDelaySeconds }}
+    periodSeconds: {{ int .Values.brokerProbe.livenessProbe.periodSeconds }}
+    successThreshold: {{ int .Values.brokerProbe.livenessProbe.successThreshold }}
+    timeoutSeconds: {{ int .Values.brokerProbe.livenessProbe.timeoutSeconds }}
+  brokerReadinessProbe:
+    failureThreshold: {{ int .Values.brokerProbe.readinessProbe.failureThreshold }}
+    initialDelaySeconds: {{ int .Values.brokerProbe.readinessProbe.initialDelaySeconds }}
+    periodSeconds: {{ int .Values.brokerProbe.readinessProbe.periodSeconds }}
+    successThreshold: {{ int .Values.brokerProbe.readinessProbe.successThreshold }}
+    timeoutSeconds: {{ int .Values.brokerProbe.readinessProbe.timeoutSeconds }}
+  brokerStartUpProbe:
+    failureThreshold: {{ int .Values.brokerProbe.startUpProbe.failureThreshold }}
+    initialDelaySeconds: {{ int .Values.brokerProbe.startUpProbe.initialDelaySeconds }}
+    periodSeconds: {{ int .Values.brokerProbe.startUpProbe.periodSeconds }}
+    successThreshold: {{ int .Values.brokerProbe.startUpProbe.successThreshold }}
+    timeoutSeconds: {{ int .Values.brokerProbe.startUpProbe.timeoutSeconds }}
+  sasl:
+    enable: {{ .Values.sasl.saslEnable }}
+    mechanisms: {{ .Values.sasl.mechanisms }}
+    brokerAccount:
+      user: {{ .Values.sasl.brokerAccount.user }}
+      password: {{ .Values.sasl.brokerAccount.password }}
+  saslEnable: {{ .Values.sasl.saslEnable }}
+  jmxEnable: {{ .Values.jmx.jmxEnable }}
+  brokerServerJaasCmNm: {{ include "kafka-hc.fullname" . }}-kafka-server-jaas-config
+  brokerClientJaasCmNm: {{ include "kafka-hc.fullname" . }}-kafka-client-jaas-config
+  {{- if .Values.args.jvm }}
+  jvm: {{ .Values.args.jvm }}
+  {{ else if .Values.jvm.memory }}
+  jvm: {{ .Values.jvm.memory }}
+  {{ else }}
+  {{- $memRequest := regexFind "[0-9]*" .Values.resources.requests.memory }}
+  {{- if contains "G" .Values.resources.requests.memory }}
+  {{- if eq $memRequest "1" }}
+  jvm: 512M
+  {{ else }}
+  jvm: {{ div $memRequest 2 }}G
+  {{- end }}
+  {{- else }}
+  jvm: {{ div $memRequest 2 }}M
+  {{- end }}
+  {{- end }}
+  exporterImage: {{ .Values.image.repository }}/kafka-exporter:{{ .Values.image.exporterImageTag }}
+  exporterReplicas: {{ .Values.exporter.replicas }}
+  exporterResourceCpu: {{ .Values.exporter.cpu }}
+  exporterResourceMem: {{ .Values.exporter.mem }}
+  replicas: {{ .Values.replicas }}
+  hostNetwork: {{ default false .Values.hostNetwork }}
+  externalEnable: {{ .Values.external.enable }}
+  useNodePort: {{ .Values.external.useNodePort }}
+  nodePort: {{ .Values.service.nodePort }}
+  externalIPAddress: {{ .Values.external.externalIPAddress }}
+  kafkaManagerEnable: {{ .Values.kafkaManager.enable }}
+  managerImage: {{ .Values.image.repository }}/kafka-manager:{{ .Values.image.managerImageTag }}
+  managerReplicas: {{ .Values.kafkaManager.replicas }}
+  managerResourceCpu: {{ .Values.kafkaManager.cpu }}
+  managerResourceMem: {{ .Values.kafkaManager.mem }}
+  kafkaManagerAuth:
+    enable: {{ .Values.kafkaManager.auth.enable }}
+    user: {{ .Values.kafkaManager.auth.user }}
+    pwd: {{ .Values.kafkaManager.auth.pwd | quote }}
+  {{- if .Values.zookeeper.path }}
+  zookeeperSvc: {{ .Values.zookeeper.address }}:{{ .Values.zookeeper.port }}/{{ .Values.zookeeper.path }}
+  {{ else }}
+  zookeeperSvc: {{ .Values.zookeeper.address }}:{{ .Values.zookeeper.port }}
+  {{ end }}
+  requests:
+    {{ toYaml .Values.resources.requests | nindent 12 }}
+  limits:
+    {{ toYaml .Values.resources.limits | nindent 12 }}
+  volumeClaimTemplates:
+    - metadata:
+        creationTimestamp: null
+        name: kafka-message-data-volume
+      spec:
+        accessModes:
+          - ReadWriteOnce
+        dataSource: null
+        resources:
+          requests:
+            storage: {{ .Values.storageSize }}
+        {{- if .Values.storageClassName }}
+        storageClassName: {{ .Values.storageClassName }}
+        {{- end}}

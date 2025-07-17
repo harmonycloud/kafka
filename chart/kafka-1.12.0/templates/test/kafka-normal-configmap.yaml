@@ -1,0 +1,60 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "kafka-hc.fullname" . }}-test-normal-config
+data:
+  normal.properties: |
+    name: "kafka-normal"
+    parameter:
+    - key: GetPhase
+      value: "kubectl -n#{namespace} get #{kind} #{clustername} -o=jsonpath='{.status.phase}'"
+    - key: SendMessage
+      value: "cd /target/tool/kafka && sh kafka-send-message.sh #{clustername} #{namespace} #{kafkaheadlesssvc} #{topic} #{version} #{version}"
+    - key: IsTopicExist
+      value: "cd /target/tool/kafka && sh topic-if-exist.sh #{clustername} #{namespace} #{zookeepersvc} #{topic} #{version} #{kafkaheadlesssvc}"
+    - key: CreateTopic
+      value: "cd /target/tool/kafka && sh kafka-topic-create.sh #{clustername} #{namespace} #{zookeepersvc} #{topic} #{version} #{kafkaheadlesssvc}"
+    - key: QureyOffset
+      value: "cd /target/tool/kafka && sh kafka-query-offset.sh #{clustername} #{namespace} #{kafkaheadlesssvc} #{topic} #{version}"
+    - key: clustername
+      value: kafka
+    - key: kind
+      value: kafkacluster
+    - key: kafkaheadlesssvc
+      value: {{ include "kafka-hc.fullname" . }}-headless-svc
+    - key: zookeepersvc
+      value: {{ .Values.zookeeper.address }}
+    - key: namespace
+      value: {{ .Release.Namespace | quote }}
+    - key: topic
+      value: test
+    - key: version
+      value: {{ .Values.version }}
+    jobs:
+      # 初始化状态检查
+      - name: "Init"
+        timeout: 2m
+        interval: 5s
+        verificate:
+          - cmd: #{GetPhase}
+            value: "Running"
+      # 测试创建topic
+      - name: "CreateTopic"
+        cmd: #{CreateTopic}
+        timeout: 2m
+        initTime: 5s
+        interval: 5s
+        verificate:
+          - cmd: #{IsTopicExist}
+            value: "pass"
+            name: "topicCreateSuccess"
+      # 测试消息发送
+      - name: "SendMessage"
+        cmd: #{SendMessage}
+        timeout: 2m
+        initTime: 5s
+        interval: 5s
+        verificate:
+          - cmd: #{QureyOffset}
+            value: "1"
+            name: "sendMessageSuccess"

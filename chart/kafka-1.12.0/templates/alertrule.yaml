@@ -1,0 +1,70 @@
+{{- if  .Capabilities.APIVersions.Has "monitoring.coreos.com/v1" }}
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  labels:
+    prometheus: k8s
+    role: alert-rules
+  name: {{ include "kafka-hc.fullname" . }}
+spec:
+  groups:
+    - name: KafkaClusterAlerts
+      rules:
+        - alert: KafkaBrokerNotHealthy
+          annotations:
+            alertLevel: warning
+            message: kafka cluster not healthy,maybe some broker is down.
+            product: harmonycloud
+            summary: some broker is down.
+          expr: kafka_brokers{service='{{ include "kafka-hc.fullname" . }}'} < {{ .Values.replicas }}
+          for: 3s
+          labels:
+            severity: warning
+        - alert: MessageAccumulation
+          annotations:
+            alertLevel: warning
+            message: the cluster generates a lot of message accumulation.
+            product: harmonycloud
+            summary: the cluster generates a lot of message accumulation.
+          expr: sum(kafka_consumergroup_lag{service='{{ include "kafka-hc.fullname" . }}'})by(service,consumergroup,topic) > 50000
+          for: 1m
+          labels:
+            severity: warning
+        - alert: PartitionOffline
+          annotations:
+            alertLevel: warning
+            message: A large number of partitions are offline.
+            product: harmonycloud
+            summary: A large number of partitions are offline.
+          expr: sum(kafka_controller_kafkacontroller_offlinepartitionscount{service='{{ include "kafka-hc.fullname" . }}'})by(service) > 3
+          for: 3s
+          labels:
+            severity: warning
+        - alert: KafkaVolumeUsage
+          expr:  (0* kube_persistentvolumeclaim_info{namespace='{{ .Release.Namespace }}', persistentvolumeclaim=~"kafka-message-data-volume-{{ include "kafka-hc.fullname" . }}-broker-[0-9]"}) + on(volumename) group_left max(label_replace ((used_size_kb / total_size_kb),"volumename", "$1", "pv", "(.+)")) by (volumename) > 0.7
+          for: 1m
+          labels:
+            severity: critical
+          annotations:
+            alertLevel: critical
+            product: harmonycloud
+            summary: "{{`{{ $labels.persistentvolumeclaim }}`}} Kafka volume pressure"
+            message: "{{`{{ $labels.persistentvolumeclaim }}`}} Kafka volume pressure"
+            description: "{{`{{ $labels.persistentvolumeclaim }}`}} Kafka data capacity is insufficient by 30%.\n  current_value={{ `{{ $value }}` }}"
+        - alert: KafkaCpuUsageHigh
+          annotations:
+            message: cpu usage high for {{ include "kafka-hc.fullname" . }}
+            summary: cpu usage high for {{ include "kafka-hc.fullname" . }}
+          expr: sum(rate (container_cpu_usage_seconds_total{namespace='{{ .Release.Namespace }}',pod=~'{{ include "kafka-hc.fullname" . }}-broker-[0-9]',endpoint!="",container!=""}[5m]) ) by (pod) / sum(kube_pod_container_resource_requests{namespace='{{ .Release.Namespace }}',pod=~'{{ include "kafka-hc.fullname" . }}-broker-[0-9]',resource="cpu"}) by (pod)  > 0.8
+          for: 5m
+          labels:
+            severity: critical
+        - alert: KafkaMemoryUsageHigh
+          annotations:
+            message: memory usage high for {{ include "kafka-hc.fullname" . }}
+            summary: memory usage high for {{ include "kafka-hc.fullname" . }}
+          expr: sum(container_memory_working_set_bytes{namespace='{{ .Release.Namespace }}',pod=~'{{ include "kafka-hc.fullname" . }}-broker-[0-9]',endpoint!="",container!=""}) by (pod) / sum(kube_pod_container_resource_requests{namespace='{{ .Release.Namespace }}',pod=~'{{ include "kafka-hc.fullname" . }}-broker-[0-9]',resource="memory"}) by (pod) > 0.8
+          for: 5m
+          labels:
+            severity: critical
+{{- end }}

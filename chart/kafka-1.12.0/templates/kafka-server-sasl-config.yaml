@@ -1,0 +1,22 @@
+apiVersion: v1
+data:
+  kafka_server_jaas.conf: |-
+    {{- if contains "PLAIN" .Values.sasl.mechanisms }}
+    KafkaServer {
+    org.apache.kafka.common.security.plain.PlainLoginModule required
+    username="{{ .Values.sasl.brokerAccount.user }}"
+    password="{{ .Values.sasl.brokerAccount.password }}"
+    user_mirrormaker="Hc@Cloud01"
+    user_harmonycloud_kafka_monitor="Hc@Cloud01"
+    user_{{ .Values.sasl.clientAccount.user }}={{ .Values.sasl.clientAccount.password | quote }};
+    };
+    {{- else }}
+    KafkaServer {
+    org.apache.kafka.common.security.scram.ScramLoginModule required
+    username="{{ .Values.sasl.brokerAccount.user }}"
+    password="{{ .Values.sasl.brokerAccount.password }}";
+    };
+    {{- end }}
+kind: ConfigMap
+metadata:
+  name: {{ include "kafka-hc.fullname" . }}-kafka-server-jaas-config

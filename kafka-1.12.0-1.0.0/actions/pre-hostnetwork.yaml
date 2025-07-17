@@ -1,0 +1,29 @@
+apiVersion: middleware.cn/v1
+kind: MiddlewareActionBaseline
+metadata:
+  name: pre-kafka-hostnetwork
+spec:
+  baselineType: "PreAction"
+  actionType: "hostnetwork"
+  necessary:
+    hostNetwork: "bool"
+  steps:
+    - name: hostnetwork
+      type: "KubectlEdit" # KubectlGet、KubectlEdit、KubectlExec、Exec、HTTP
+      cue: |
+        output: {
+          spec: parameters.spec
+        }
+        parameters: {
+          spec: {
+            parameters: {
+              hostNetwork: {{ .Necessary.hostNetwork }}
+            }
+          }
+          resource: {
+            apiversion: "middleware.cn/v1"
+            kind: "Middleware"
+            name: "{{ .Globe.Name }}"
+            namespace: "{{ .Globe.Namespace }}"
+          }
+        }

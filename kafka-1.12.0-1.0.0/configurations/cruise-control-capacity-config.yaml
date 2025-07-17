@@ -1,0 +1,26 @@
+apiVersion: middleware.cn/v1
+kind: MiddlewareConfiguration
+metadata:
+  name: kafka-cruise-control-capacity-config
+spec:
+  template: |
+    apiVersion: v1
+    data:
+      capacity.json: |-
+        {
+          "brokerCapacities":[
+            {
+              "brokerId": "-1",
+              "capacity": {
+                "DISK": {{ .Values.cruiseControl.capacity.disk | quote }},
+                "CPU": {{ .Values.cruiseControl.capacity.cpu | quote }},
+                "NW_IN": {{ .Values.cruiseControl.capacity.network_in | quote }},
+                "NW_OUT": {{ .Values.cruiseControl.capacity.network_out | quote }}
+              },
+              "doc": "This is the default capacity. Capacity unit used for disk is in MB, cpu is in percentage, network throughput is in KB."
+            }
+          ]
+        }
+    kind: ConfigMap
+    metadata:
+      name: {{ .Globe.Name }}-cruise-control-capacity-config
