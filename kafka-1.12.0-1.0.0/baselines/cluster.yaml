@@ -11,9 +11,6 @@ spec:
     gvkName: v1alpha1
   necessary:
     repository: ""
-    volume:
-      size: ""
-      storageClass: ""
     resource:
       kafka:
         requests:
@@ -23,6 +20,9 @@ spec:
           cpu: "1"
           memory: "4Gi"
         replicas: 3
+        volume:
+          size: ""
+          storageClass: ""
     zookeeper:
       address: 10.103.25.184
       port: 2181
