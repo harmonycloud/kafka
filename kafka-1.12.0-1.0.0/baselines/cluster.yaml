@@ -116,7 +116,7 @@ spec:
                 - name: BrokerPwd
                   value: Hc@Cloud01
                 - name: Zookeeper
-                  value: "{{ .Values.zookeeper.address }}:{{ .Values.zookeeper.port }}{{ if .Values.zookeeper.path }}/{{ .Values.zookeeper.path }}{{ end }}"
+                  value: "{{ .Necessary.zookeeper.address }}:{{ .Necessary.zookeeper.port }}{{ if hasKey .Necessary.zookeeper 'path' }}/{{ .Necessary.zookeeper.path }}{{ end }}"
                 imagePullPolicy: IfNotPresent
                 image: "{{ .Necessary.repository }}/kafka-init:2f07a7"
                 name: init
@@ -239,7 +239,7 @@ spec:
       enable: false
       user: admin
       pwd: "Hc@Cloud01"
-    zookeeperSvc: "{{ .Necessary.zookeeper.address }}:{{ .Necessary.zookeeper.port }}/{{ .Necessary.zookeeper.path }}"
+    zookeeperSvc: "{{ .Necessary.zookeeper.address }}:{{ .Necessary.zookeeper.port }}{{ if hasKey .Necessary.zookeeper 'path' }}/{{ .Necessary.zookeeper.path }}{{ end }}"
     limits:
       cpu: '"{{ .Necessary.resource.limits.cpu }}"'
       memory: '"{{ .Necessary.resource.limits.memory }}"'
@@ -256,8 +256,8 @@ spec:
           dataSource: null
           resources:
             requests:
-              storage: "{{ .Necessary.volume.size }}"
-          storageClassName: "{{ .Necessary.volume.storageClass }}"
+              storage: "{{ .Necessary.resource.kafka.volume.size }}"
+          storageClassName: "{{ .Necessary.resource.kafka.volume.storageClass }}"
   configurations:
     - name: kafka-alertrule
       values:
@@ -286,20 +286,20 @@ spec:
     - name: kafka-serviceaccount
       values:
         activeActive:
-          enable: "{{ if .Parameters.statefulsetComponent.broker.spec.template.spec.serviceAccountName }}true{{ end }}"
+          enable: "{{ if hasKey .Parameters.statefulsetComponent.broker.spec.template.spec 'serviceAccountName' }}true{{ end }}"
     - name: kafka-clusterrole
       values:
         activeActive:
-          enable: "{{ if .Parameters.statefulsetComponent.broker.spec.template.spec.serviceAccountName }}true{{ end }}"
+          enable: "{{ if hasKey .Parameters.statefulsetComponent.broker.spec.template.spec 'serviceAccountName' }}true{{ end }}"
     - name: kafka-clusterrolebinding
       values:
         activeActive:
-          enable: "{{ if .Parameters.statefulsetComponent.broker.spec.template.spec.serviceAccountName }}true{{ end }}"
+          enable: "{{ if hasKey .Parameters.statefulsetComponent.broker.spec.template.spec 'serviceAccountName' }}true{{ end }}"
     - name: kafka-config
       values:
         replicas: "{{ .Parameters.replicas }}"
         activeActive:
-          enable: "{{ if .Parameters.statefulsetComponent.broker.spec.template.spec.serviceAccountName }}true{{ end }}"
+          enable: "{{ if hasKey .Parameters.statefulsetComponent.broker.spec.template.spec 'serviceAccountName' }}true{{ end }}"
         args:
           offsetsReplicationFactor:
           transactionReplicationFactor:
