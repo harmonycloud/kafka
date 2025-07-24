@@ -1,10 +1,10 @@
 apiVersion: middleware.cn/v1
 kind: MiddlewareOperatorBaseline
 metadata:
-  name: kafka-operator-standard
+  name: postgresql-operator-highly-available
   annotations:
-    baselineName: "标准版"
-    description: "标准版基线,包含核心功能和必要依赖,适用于快速部署和基本应用场景,稳定可靠,易于扩展和维护."
+    baselineName: "高可用版"
+    description: "高可用版基线,包含核心功能和必要依赖,适用于快速部署和基本应用场景,稳定可靠,易于扩展和维护."
 spec:
   gvks:
     - name: v1alpha1
@@ -203,7 +203,7 @@ spec:
             - create
   deployment:
     spec:
-      replicas: 1
+      replicas: 3
       selector:
         matchLabels:
           app.kubernetes.io/name: kafka-operator
@@ -272,7 +272,7 @@ spec:
       values: { }
     - name: "kafka-crd-mirrormaker"
       values: { }
-    - name: "kafka-operator-dashboard-configmap"
+    - name: "kafka-operator-dashboard"
       values: { }
     - name: "kafka-operator-svc"
       values: { }

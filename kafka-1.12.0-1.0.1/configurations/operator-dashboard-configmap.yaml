@@ -1,12 +1,12 @@
 apiVersion: middleware.cn/v1
 kind: MiddlewareConfiguration
 metadata:
-  name: kafka-operator-dashboard-configmap
+  name: kafka-operator-dashboard
 spec:
   template: |
     kind: ConfigMap
     metadata:
-      name: "{{ .Globe.Name }}-kafka-operator-dashboard"
+      name: "{{ .Globe.Name }}-dashboard"
       labels:
         grafana_dashboard: "1"
     apiVersion: v1
