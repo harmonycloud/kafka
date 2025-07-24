@@ -110,7 +110,7 @@ spec:
                 - name: ExternalAddress
                   value: "10.10.101.178:32010,10.10.101.178:32011,10.10.101.178:32012"
                 - name: EnableSASL
-                  value: true
+                  value: "true"
                 - name: Mechanisms
                   value: PLAIN
                 - name: BrokerUser
@@ -243,11 +243,11 @@ spec:
       pwd: "Hc@Cloud01"
     zookeeperSvc: '{{ .Necessary.zookeeper.address }}:{{ .Necessary.zookeeper.port }}{{ if hasKey .Necessary.zookeeper "path" }}/{{ .Necessary.zookeeper.path }}{{ end }}'
     limits:
-      cpu: '"{{ .Necessary.resource.limits.cpu }}"'
-      memory: '"{{ .Necessary.resource.limits.memory }}"'
+      cpu: '"{{ .Necessary.resource.kafka.limits.cpu }}"'
+      memory: '"{{ .Necessary.resource.kafka.limits.memory }}"'
     requests:
-      cpu: '"{{ .Necessary.resource.requests.cpu }}"'
-      memory: '"{{ .Necessary.resource.requests.memory }}"'
+      cpu: '"{{ .Necessary.resource.kafka.requests.cpu }}"'
+      memory: '"{{ .Necessary.resource.kafka.requests.memory }}"'
     volumeClaimTemplates:
       - metadata:
           creationTimestamp: null
