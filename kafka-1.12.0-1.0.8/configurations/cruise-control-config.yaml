@@ -191,7 +191,7 @@ spec:
     
         # The zookeeper connect of the Kafka cluster
         {{- if .Values.zookeeper.path }}
-        zookeeper.connect={{ .Values.zookeeper.address }}:{{ .Values.zookeeper.port }}/{{ .Values.zookeeper.path }}
+        zookeeper.connect={{ .Values.zookeeper.address }}:{{ .Values.zookeeper.port }}{{ .Values.zookeeper.path }}
         {{ else }}
         zookeeper.connect={{ .Values.zookeeper.address }}:{{ .Values.zookeeper.port }}/
         {{ end }}
