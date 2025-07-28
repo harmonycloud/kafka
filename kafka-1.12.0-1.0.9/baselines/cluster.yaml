@@ -118,7 +118,7 @@ spec:
                 - name: BrokerPwd
                   value: Hc@Cloud01
                 - name: Zookeeper
-                  value: '{{ .Necessary.zookeeper.address }}:{{ .Necessary.zookeeper.port }}{{ if hasKey .Necessary.zookeeper "path" }}/{{ .Necessary.zookeeper.path }}{{ end }}'
+                  value: '{{ .Necessary.zookeeper.address }}:{{ .Necessary.zookeeper.port }}{{ if hasKey .Necessary.zookeeper "path" }}{{ .Necessary.zookeeper.path }}{{ end }}'
                 imagePullPolicy: IfNotPresent
                 image: "{{ .Necessary.repository }}/kafka-init:2f07a7"
                 name: init
@@ -241,7 +241,7 @@ spec:
       enable: false
       user: admin
       pwd: "Hc@Cloud01"
-    zookeeperSvc: '{{ .Necessary.zookeeper.address }}:{{ .Necessary.zookeeper.port }}{{ if hasKey .Necessary.zookeeper "path" }}/{{ .Necessary.zookeeper.path }}{{ end }}'
+    zookeeperSvc: '{{ .Necessary.zookeeper.address }}:{{ .Necessary.zookeeper.port }}{{ if hasKey .Necessary.zookeeper "path" }}{{ .Necessary.zookeeper.path }}{{ end }}'
     limits:
       cpu: '"{{ .Necessary.resource.kafka.limits.cpu }}"'
       memory: '"{{ .Necessary.resource.kafka.limits.memory }}"'
