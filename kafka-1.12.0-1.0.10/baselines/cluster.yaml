@@ -112,7 +112,7 @@ spec:
                 - name: EnableSASL
                   value: "true"
                 - name: Mechanisms
-                  value: PLAIN
+                  value: SCRAM-SHA-256
                 - name: BrokerUser
                   value: admin
                 - name: BrokerPwd
@@ -213,7 +213,7 @@ spec:
       timeoutSeconds: 20
     sasl:
       enable: true
-      mechanisms: PLAIN
+      mechanisms: SCRAM-SHA-256
       brokerAccount:
         user: admin
         password: Hc@Cloud01
@@ -326,7 +326,7 @@ spec:
       values:
         sasl:
           #支持SCRAM-SHA-256和PLAIN
-          mechanisms: PLAIN
+          mechanisms: SCRAM-SHA-256
           #PLAIN模式下 定义client和broker交互使用的账户
           clientAccount:
             user: kafka
