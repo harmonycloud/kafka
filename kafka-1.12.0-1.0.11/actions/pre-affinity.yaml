@@ -75,7 +75,7 @@ spec:
                         {{- if ne .Necessary.podAntiAffinityTopologKey "kubernetes.io/hostname"}}                        
                           {                        
                             maxSkew: 1                        
-                            topologyKey: "{{ .Necessary.podAntiAffinityTopologKey | default "" }}"                        
+                            topologyKey: "{{ .Necessary.podAntiAffinityTopologKey }}"                        
                             {{- if eq .Necessary.podAntiAffinity "hard"}}                        
                             whenUnsatisfiable: "DoNotSchedule"                        
                             {{- else if eq .Necessary.podAntiAffinity "soft"}}                        

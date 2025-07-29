@@ -33,10 +33,10 @@ spec:
         fileLogging: true
         stdoutLogging: true
       exposed: true
-    - name: pre-kafka-hostnetwork
-      parameters:
-        hostNetwork: false
-      exposed: true
+    # - name: pre-kafka-hostnetwork
+    #   parameters:
+    #     hostNetwork: false
+    #   exposed: true
     - name: pre-kafka-active-active
       parameters:
       exposed: false
@@ -50,30 +50,30 @@ spec:
       parameters:
         tolerations: [ ]
       exposed: true
-    - name: pre-kafka-manager-affinity
-      parameters:
-        nodeAffinity: { }
-      exposed: true
-    - name: pre-kafka-manager-tolerations
-      parameters:
-        tolerations: [ ]
-      exposed: true
-    - name: pre-kafka-exporter-affinity
-      parameters:
-        nodeAffinity: { }
-      exposed: true
-    - name: pre-kafka-exporter-tolerations
-      parameters:
-        tolerations: [ ]
-      exposed: true
-    - name: pre-kafka-cruise-affinity
-      parameters:
-        nodeAffinity: { }
-      exposed: true
-    - name: pre-kafka-cruise-tolerations
-      parameters:
-        tolerations: [ ]
-      exposed: true
+    # - name: pre-kafka-manager-affinity
+    #   parameters:
+    #     nodeAffinity: { }
+    #   exposed: true
+    # - name: pre-kafka-manager-tolerations
+    #   parameters:
+    #     tolerations: [ ]
+    #   exposed: true
+    # - name: pre-kafka-exporter-affinity
+    #   parameters:
+    #     nodeAffinity: { }
+    #   exposed: true
+    # - name: pre-kafka-exporter-tolerations
+    #   parameters:
+    #     tolerations: [ ]
+    #   exposed: true
+    # - name: pre-kafka-cruise-affinity
+    #   parameters:
+    #     nodeAffinity: { }
+    #   exposed: true
+    # - name: pre-kafka-cruise-tolerations
+    #   parameters:
+    #     tolerations: [ ]
+    #   exposed: true
   parameters:
     statefulsetComponent:
       broker:
