@@ -11,6 +11,7 @@ spec:
     gvkName: v1alpha1
   necessary:
     repository: ""
+    version: "3.9.1"
     resource:
       kafka:
         requests:
@@ -102,7 +103,7 @@ spec:
                       apiVersion: v1
                       fieldPath: spec.nodeName
                 - name: KafkaVersion
-                  value: kafka_2.13-3.9.1
+                  value: kafka_2.13-{{ .Necessary.version }}
                 - name: EnableCruiseControl
                   value: "false"
                 - name: EnableExternal
@@ -169,7 +170,7 @@ spec:
           template:
             metadata:
             spec:
-    version: kafka_2.13-3.9.1
+    version: kafka_2.13-{{ .Necessary.version }}
     env:
     - name: TZ
       value: Asia/Shanghai
