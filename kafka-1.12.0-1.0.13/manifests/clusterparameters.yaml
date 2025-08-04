@@ -1,0 +1,113 @@
+middlewareDefinition: kafka-cluster
+values:
+  - name: kafka
+    path:
+    parameters:
+      - num_network_threads:
+          - name: default
+            value: 4
+          - name: isReboot
+            value: y
+          - name: range
+            value: [1-100]
+          - name: describe
+            value: "broker处理消息的最大线程数  主要处理网络io，读写缓冲区数据，基本没有io等待，配置线程数量为cpu核数加1"
+      - num_io_threads:
+          - name: default
+            value: 8
+          - name: isReboot
+            value: y
+          - name: range
+            value: [1-100]
+          - name: describe
+            value: "broker处理磁盘IO的线程数 主要进行磁盘io操作，高峰期可能有些io等待，因此配置需要大些。配置线程数量为cpu核数2倍，最大不超过3倍"
+      - socket_send_buffer_bytes:
+          - name: default
+            value: 102400
+          - name: isReboot
+            value: y
+          - name: range
+            value: [1-99999999999999]
+          - name: describe
+            value: "socket的发送缓冲区"
+      - socket_receive_buffer_bytes:
+          - name: default
+            value: 102400
+          - name: isReboot
+            value: y
+          - name: range
+            value: [1-99999999999999]
+          - name: describe
+            value: "socket的接受缓冲区"
+      - socket_request_max_bytes:
+          - name: default
+            value: 104857600
+          - name: isReboot
+            value: y
+          - name: range
+            value: [1-99999999999999]
+          - name: describe
+            value: "socket请求的最大数值，防止serverOOM  socket.request.max.bytes 根据实际业务调整 int类型数值，不要超出int范围"
+      - log_cleanup_policy:
+          - name: default
+            value: delete
+          - name: isReboot
+            value: y
+          - name: range
+            value: [delete|compact]
+          - name: describe
+            value: "日志清理策略 选择有：delete和compact 主要针对过期数据的处理，或是日志文件达到限制的额度，会被 topic创建时的指定参数覆盖"
+      - log_retention_hours:
+          - name: default
+            value: 72
+          - name: isReboot
+            value: y
+          - name: range
+            value: [1-999999]
+          - name: describe
+            value: "数据存储的最大时间 超过这个时间 会根据log.cleanup.policy设置的策略处理数据"
+      - log_cleaner_enable:
+          - name: default
+            value: true
+          - name: isReboot
+            value: y
+          - name: range
+            value: [true|false]
+          - name: describe
+            value: "是否开启日志压缩"
+      - log_cleaner_threads:
+          - name: default
+            value: 1
+          - name: isReboot
+            value: y
+          - name: range
+            value: [1-9999]
+          - name: describe
+            value: "日志压缩运行的线程数"
+      - log_cleaner_backoff_ms:
+          - name: default
+            value: 15000
+          - name: isReboot
+            value: y
+          - name: range
+            value: [1-99999999]
+          - name: describe
+            value: "检查是触发日志清理的间隔"
+      - log_segment_bytes:
+          - name: default
+            value: 104857600
+          - name: isReboot
+            value: y
+          - name: range
+            value: [1-9999999999999]
+          - name: describe
+            value: "topic的分区是以一堆segment文件存储的，这个控制每个segment的大小，会被topic创建时的指定参数覆盖"
+      - auto_create_topics_enable:
+          - name: default
+            value: true
+          - name: isReboot
+            value: y
+          - name: range
+            value: [true|false]
+          - name: describe
+            value: "是否自动创建topic"
