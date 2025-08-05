@@ -25,6 +25,8 @@ spec:
               for: 3s
               labels:
                 severity: warning
+                project: zeus
+                subject: middleware
             - alert: MessageAccumulation
               annotations:
                 alertLevel: warning
@@ -35,6 +37,8 @@ spec:
               for: 1m
               labels:
                 severity: warning
+                project: zeus
+                subject: middleware
             - alert: PartitionOffline
               annotations:
                 alertLevel: warning
@@ -45,11 +49,15 @@ spec:
               for: 3s
               labels:
                 severity: warning
+                project: zeus
+                subject: middleware
             - alert: KafkaVolumeUsage
               expr:  (0* kube_persistentvolumeclaim_info{namespace='{{ .Globe.Namespace }}', persistentvolumeclaim=~"kafka-message-data-volume-{{ .Globe.Name }}-broker-[0-9]"}) + on(volumename) group_left max(label_replace ((used_size_kb / total_size_kb),"volumename", "$1", "pv", "(.+)")) by (volumename) > 0.7
               for: 1m
               labels:
                 severity: critical
+                project: zeus
+                subject: middleware
               annotations:
                 alertLevel: critical
                 product: harmonycloud
@@ -64,6 +72,8 @@ spec:
               for: 5m
               labels:
                 severity: critical
+                project: zeus
+                subject: middleware
             - alert: KafkaMemoryUsageHigh
               annotations:
                 message: memory usage high for {{ .Globe.Name }}
@@ -72,3 +82,5 @@ spec:
               for: 5m
               labels:
                 severity: critical
+                project: zeus
+                subject: middleware
