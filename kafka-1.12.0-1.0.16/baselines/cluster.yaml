@@ -29,6 +29,10 @@ spec:
       port: 2181
       path: hcactive
   preActions:
+    - name: pre-kafka-alertrule-labels
+      parameters:
+        labels: {}
+      exposed: false
     - name: pre-kafka-logging
       parameters:
         fileLogging: true

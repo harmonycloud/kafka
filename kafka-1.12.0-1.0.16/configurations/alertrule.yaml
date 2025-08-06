@@ -27,6 +27,9 @@ spec:
                 severity: warning
                 project: zeus
                 subject: middleware
+                {{- with .Values.labels }}
+                {{ toYaml . }}
+                {{- end }}
             - alert: MessageAccumulation
               annotations:
                 alertLevel: warning
@@ -39,6 +42,9 @@ spec:
                 severity: warning
                 project: zeus
                 subject: middleware
+                {{- with .Values.labels }}
+                {{ toYaml . }}
+                {{- end }}
             - alert: PartitionOffline
               annotations:
                 alertLevel: warning
@@ -51,6 +57,9 @@ spec:
                 severity: warning
                 project: zeus
                 subject: middleware
+                {{- with .Values.labels }}
+                {{ toYaml . }}
+                {{- end }}
             - alert: KafkaVolumeUsage
               expr:  (0* kube_persistentvolumeclaim_info{namespace='{{ .Globe.Namespace }}', persistentvolumeclaim=~"kafka-message-data-volume-{{ .Globe.Name }}-broker-[0-9]"}) + on(volumename) group_left max(label_replace ((used_size_kb / total_size_kb),"volumename", "$1", "pv", "(.+)")) by (volumename) > 0.7
               for: 1m
@@ -64,6 +73,9 @@ spec:
                 summary: "{{`{{ $labels.persistentvolumeclaim }}`}} Kafka volume pressure"
                 message: "{{`{{ $labels.persistentvolumeclaim }}`}} Kafka volume pressure"
                 description: "{{`{{ $labels.persistentvolumeclaim }}`}} Kafka data capacity is insufficient by 30%.\n  current_value={{ `{{ $value }}` }}"
+                {{- with .Values.labels }}
+                {{ toYaml . }}
+                {{- end }}
             - alert: KafkaCpuUsageHigh
               annotations:
                 message: cpu usage high for {{ .Globe.Name }}
@@ -74,6 +86,9 @@ spec:
                 severity: critical
                 project: zeus
                 subject: middleware
+                {{- with .Values.labels }}
+                {{ toYaml . }}
+                {{- end }}
             - alert: KafkaMemoryUsageHigh
               annotations:
                 message: memory usage high for {{ .Globe.Name }}
@@ -84,3 +99,6 @@ spec:
                 severity: critical
                 project: zeus
                 subject: middleware
+                {{- with .Values.labels }}
+                {{ toYaml . }}
+                {{- end }}
