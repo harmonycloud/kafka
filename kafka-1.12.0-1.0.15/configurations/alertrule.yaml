@@ -21,7 +21,7 @@ spec:
                 message: kafka cluster not healthy,maybe some broker is down.
                 product: harmonycloud
                 summary: some broker is down.
-              expr: kafka_brokers{service='{{ .Globe.Name }}'} < {{ .Values.replicas }}
+              expr: kafka_brokers{service='{{ .Globe.Name }}'} < {{ .Values.replicas }} or kafka_brokers{service='{{ .Globe.Name }}'} == 0
               for: 3s
               labels:
                 severity: warning
