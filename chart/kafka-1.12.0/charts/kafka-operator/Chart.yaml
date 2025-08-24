@@ -1,6 +1,0 @@
-apiVersion: v2
-appVersion: 1.12.0
-description: CloudDB Kafka消息队列
-name: kafka-operator
-type: application
-version: 1.12.0

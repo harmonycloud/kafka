@@ -1,2 +1,0 @@
-Please wait for several minutes for Kafka cluster to complete.
-Then you should be able to visit the Kafka at {{ include "kafka-hc.fullname" . }}-headless-svc.{{ .Release.Namespace }}:9200 .
