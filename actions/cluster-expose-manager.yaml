@@ -135,6 +135,9 @@ spec:
                   kind: KafkaCluster
                   name: ${MIDDLEWARE_NAME}
                   uid: ${CLUSTER_UID}
+              labels:
+                middleware.cn/source: "actionbaseline"
+                middleware.cn/sourcename: "kafka-cluster-expose-manager"
             spec:
               ports:
                 - name: ${MIDDLEWARE_NAME}
@@ -171,14 +174,17 @@ spec:
                 kubernetes.io/ingress.class: {{ $.Necessary.traefikName }}
               name: ${MIDDLEWARE_NAME}-manager-svc-nodeport
               namespace: ${NAMESPACE}
+              labels:
+                middleware.cn/source: "actionbaseline"
+                middleware.cn/sourcename: "kafka-cluster-expose-manager"
             spec:
-            entryPoints:
-            - {{ $.Necessary.traefikName }}-p{{ $value }}
-            routes:
-            - match: HostSNI ('*')
-            services:
-            - name: ${MIDDLEWARE_NAME}-manager-svc
-            port: ${PORT}
+              entryPoints:
+              - {{ $.Necessary.traefikName }}-p{{ $value }}
+              routes:
+              - match: HostSNI ('*')
+              services:
+              - name: ${MIDDLEWARE_NAME}-manager-svc
+              port: ${PORT}
             EOF
 
             {{- if eq $.Necessary.handleType "create" }}
