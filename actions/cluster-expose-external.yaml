@@ -10,11 +10,11 @@ spec:
   supportedBaselines:
     - "kafka-cluster"
   necessary:
-    handleType: '{"type":"enum","label":"handleType","required":true,"options":"create,update,delete","visible": true}' # create、delete
+    handleType: '{"type":"enum","label":"handleType","required":true,"options":"create,update","visible": true}' # create、delete
     exposeType: '{"type":"enum","label":"exposeType","required":true,"options":"nodePort,traefik","visible": true}' # nodePort、traefik
     traefikName: '{"type":"string","label":"负载均衡控制器名称","required":true,"visible": true}'
     host: '{"type":"string","label":"负载均衡地址","required":true,"visible": false}' # nodeport主机地址
-    addresses: '{"type":"expose","label":"ports","required":true,"ref":"master*1,slave*1,","size":"1","visible": true,"placeholder":"请输入端口号,点击回车进行添加","pattern":"^[1-9]\\d*$","description":"请输入合法端口号"}'# 不固定，根据baseline提供的渲染 # 不固定，根据baseline提供的渲染
+    ports: '{"type":"expose","label":"ports","required":true,"ref":"master*1,slave*1,","size":"1","visible": true,"placeholder":"请输入端口号,点击回车进行添加","pattern":"^[1-9]\\d*$","description":"请输入合法端口号"}'# 不固定，根据baseline提供的渲染 # 不固定，根据baseline提供的渲染
     protocol: '{"type":"enum","label":"协议","required":true,"options":"TCP","visible": true}' # 协议
   steps:
     - name: initRollback
@@ -107,7 +107,7 @@ spec:
             # 加载回滚函数
             source /tmp/rollback-functions.sh
 
-            {{- range $index, $value := .Necessary.addresses }}
+            {{- range $index, $value := .Necessary.ports }}
             NAMESPACE="{{ $.Globe.Namespace }}"
             MIDDLEWARE_NAME="{{ $.Globe.MiddlewareName }}"
             CLUSTER_UID="{{ $.Step.getUid.output }}"
@@ -245,7 +245,7 @@ spec:
               externalEnable: false
               useNodePort: false
               {{- end }}
-              externalIPAddress: '{{- range $index, $value := .Necessary.addresses }}{{- if or (eq .Necessary.handleType "create") (eq .Necessary.handleType "update") }}{{ $.Necessary.host }}:{{ $value }}{{ if ne (add $index 1) (len .Necessary.addresses) }},{{ end }}{{ end }}{{- end }}'
+              externalIPAddress: '{{- range $index, $value := .Necessary.ports }}{{- if or (eq .Necessary.handleType "create") (eq .Necessary.handleType "update") }}{{ $.Necessary.host }}:{{ $value }}{{ if ne (add $index 1) (len .Necessary.ports) }},{{ end }}{{ end }}{{- end }}'
               statefulsetComponent: {
                 broker: {
                   spec: {
@@ -262,7 +262,7 @@ spec:
                               },
                               {
                                 name: "ExternalAddress"
-                                value: '{{- range $index, $value := .Necessary.addresses }}{{- if or (eq .Necessary.handleType "create") (eq .Necessary.handleType "update") }}{{ $.Necessary.host }}:{{ $value }}{{ if ne (add $index 1) (len .Necessary.addresses) }},{{ end }}{{ end }}{{- end }}'
+                                value: '{{- range $index, $value := .Necessary.ports }}{{- if or (eq .Necessary.handleType "create") (eq .Necessary.handleType "update") }}{{ $.Necessary.host }}:{{ $value }}{{ if ne (add $index 1) (len .Necessary.ports) }},{{ end }}{{ end }}{{- end }}'
                               },
                               {{- else if eq .Necessary.handleType "delete" }}
                               {
