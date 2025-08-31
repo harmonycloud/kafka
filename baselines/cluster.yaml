@@ -38,13 +38,6 @@ spec:
         fileLogging: true
         stdoutLogging: true
       exposed: true
-    # - name: pre-kafka-hostnetwork
-    #   parameters:
-    #     hostNetwork: false
-    #   exposed: true
-    - name: pre-kafka-active-active
-      parameters:
-      exposed: false
     - name: pre-kafka-affinity
       parameters:
         podAntiAffinityTopologKey: "kubernetes.io/hostname"
