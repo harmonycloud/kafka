@@ -76,7 +76,7 @@ spec:
             enable: false
             helmvalues: {
               resources: {
-                limits:
+                limits: {
                   cpu: "1"
                   memory: "2Gi"
                 }
