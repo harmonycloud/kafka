@@ -8,4 +8,4 @@ app:
 owner: harmonycloud # 供应商
 type: mq # 类型
 chartType: Kafka
-description: CloudDB Kafka 消息队列 # 描述
+description: Kafka 消息队列 # 描述
