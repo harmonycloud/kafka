@@ -17,6 +17,75 @@ spec:
     ports: '{"type":"expose","label":"ports","required":true,"ref":"follower*1,leader*1,","size":"1","visible": true,"placeholder":"请输入端口号,点击回车进行添加","pattern":"^[1-9]\\d*$","description":"请输入合法端口号"}'# 不固定，根据baseline提供的渲染 # 不固定，根据baseline提供的渲染
     protocol: '{"type":"enum","label":"协议","required":true,"options":"TCP","visible": true}' # 协议
   steps:
+    - name: updateCluster
+      type: "KubectlEdit" # KubectlGet、KubectlEdit、KubectlExec、Exec、HTTP
+      cue: |
+        output: {
+          spec: parameters.spec
+        }
+        parameters: {
+          spec: {
+            parameters: {
+              {{- if or (eq .Necessary.handleType "create") (eq .Necessary.handleType "update") }}
+              externalEnable: true
+              useNodePort: true
+              {{- else if eq .Necessary.handleType "delete" }}
+              externalEnable: false
+              useNodePort: false
+              {{- end }}
+              externalIPAddress: '{{- range $index, $value := .Necessary.ports }}{{- if or (eq .Necessary.handleType "create") (eq .Necessary.handleType "update") }}{{ $.Necessary.host }}:{{ $value }}{{ if ne (add $index 1) (len .Necessary.ports) }},{{ end }}{{ end }}{{- end }}'
+              statefulsetComponent: {
+                broker: {
+                  spec: {
+                    template: {
+                      spec: {
+                        initContainers: [
+                          {
+                            name: "init"
+                            env: [
+                              {{- if or (eq .Necessary.handleType "create") (eq .Necessary.handleType "update") }}
+                              {
+                                name: "EnableExternal"
+                                value: "true"
+                              },
+                              {
+                                name: "ExternalAddress"
+                                value: '{{- range $index, $value := .Necessary.ports }}{{- if or (eq .Necessary.handleType "create") (eq .Necessary.handleType "update") }}{{ $.Necessary.host }}:{{ $value }}{{ if ne (add $index 1) (len .Necessary.ports) }},{{ end }}{{ end }}{{- end }}'
+                              },
+                              {{- else if eq .Necessary.handleType "delete" }}
+                              {
+                                name: "EnableExternal"
+                                value: "false"
+                              },
+                              {
+                                name: "ExternalAddress"
+                                value: ""
+                              },
+                              {{- end }}
+                            ]
+                          },
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+          resource: {
+            apiversion: "middleware.cn/v1"
+            kind: "Middleware"
+            name: "{{ .Globe.MiddlewareName }}"
+            namespace: "{{ .Globe.Namespace }}"
+          }
+        }
+    - name: waitForReady
+      output:
+        type: "string"
+        expose: true
+      cmd:
+        command:
+          - '{{ if and (eq .Necessary.handleType "update") (eq .Necessary.handleType "create") }}for i in {1..10}; do kubectl get svc {{ $.Globe.MiddlewareName }}-kafka-external-svc-$i -n {{ $.Globe.Namespace }} >/dev/null 2>&1 && break || continue; sleep 1; done && printf "true"{{ else }} printf 1{{ end }}' # 等待两端gossipcluster启动完成，使用http请求判断服务是否启动
     - name: initRollback
       output:
         type: "string"
@@ -104,6 +173,10 @@ spec:
       cmd:
         command:
           - |
+            {{- if ne .Step.waitForReady.output "true" }}
+            echo "svc not found"
+            exit 1
+            {{- end }}
             # 加载回滚函数
             source /tmp/rollback-functions.sh
 
@@ -185,11 +258,11 @@ spec:
             spec:
               entryPoints:
               - {{ $.Necessary.traefikName }}-p{{ $value }}
-              routes:
+                routes:
               - match: HostSNI ('*')
-              services:
+                services:
               - name: ${MIDDLEWARE_NAME}-kafka-external-svc-{{ $index }}
-              port: ${PORT}
+                port: ${PORT}
             EOF
 
             {{- if or (eq $.Necessary.handleType "create") (eq $.Necessary.handleType "update") }}
@@ -229,68 +302,6 @@ spec:
             # 所有步骤成功完成，清理回滚文件
             cleanup_rollback
             echo "Operation completed successfully!"
-    - name: updateCluster
-      type: "KubectlEdit" # KubectlGet、KubectlEdit、KubectlExec、Exec、HTTP
-      cue: |
-        output: {
-          spec: parameters.spec
-        }
-        parameters: {
-          spec: {
-            parameters: {
-              {{- if or (eq .Necessary.handleType "create") (eq .Necessary.handleType "update") }}
-              externalEnable: true
-              useNodePort: true
-              {{- else if eq .Necessary.handleType "delete" }}
-              externalEnable: false
-              useNodePort: false
-              {{- end }}
-              externalIPAddress: '{{- range $index, $value := .Necessary.ports }}{{- if or (eq .Necessary.handleType "create") (eq .Necessary.handleType "update") }}{{ $.Necessary.host }}:{{ $value }}{{ if ne (add $index 1) (len .Necessary.ports) }},{{ end }}{{ end }}{{- end }}'
-              statefulsetComponent: {
-                broker: {
-                  spec: {
-                    template: {
-                      spec: {
-                        initContainers: [
-                          {
-                            name: "init"
-                            env: [
-                              {{- if or (eq .Necessary.handleType "create") (eq .Necessary.handleType "update") }}
-                              {
-                                name: "EnableExternal"
-                                value: "true"
-                              },
-                              {
-                                name: "ExternalAddress"
-                                value: '{{- range $index, $value := .Necessary.ports }}{{- if or (eq .Necessary.handleType "create") (eq .Necessary.handleType "update") }}{{ $.Necessary.host }}:{{ $value }}{{ if ne (add $index 1) (len .Necessary.ports) }},{{ end }}{{ end }}{{- end }}'
-                              },
-                              {{- else if eq .Necessary.handleType "delete" }}
-                              {
-                                name: "EnableExternal"
-                                value: "false"
-                              },
-                              {
-                                name: "ExternalAddress"
-                                value: ""
-                              },
-                              {{- end }}
-                            ]
-                          },
-                        ]
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          }
-          resource: {
-            apiversion: "middleware.cn/v1"
-            kind: "Middleware"
-            name: "{{ .Globe.MiddlewareName }}"
-            namespace: "{{ .Globe.Namespace }}"
-          }
-        }
     - name: updateMiddleware
       cmd:
         command:
