@@ -91,7 +91,7 @@ spec:
         command:
           - "kubectl"
           - "get"
-          - "rec"
+          - "kc"
           - "-n"
           - "{{ .Globe.Namespace }}"
           - "{{ .Globe.MiddlewareName }}"
