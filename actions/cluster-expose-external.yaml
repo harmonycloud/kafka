@@ -85,7 +85,7 @@ spec:
         expose: true
       cmd:
         command:
-          - '{{ if and (eq .Necessary.handleType "update") (eq .Necessary.handleType "create") }}for i in {1..10}; do kubectl get svc {{ $.Globe.MiddlewareName }}-kafka-external-svc-$i -n {{ $.Globe.Namespace }} >/dev/null 2>&1 && break || continue; sleep 1; done && printf "true"{{ else }} printf 1{{ end }}' # 等待两端gossipcluster启动完成，使用http请求判断服务是否启动
+          - '{{ if and (eq .Necessary.handleType "update") (eq .Necessary.handleType "create") }}for i in {1..10}; do kubectl get svc {{ $.Globe.MiddlewareName }}-kafka-external-svc-$i -n {{ $.Globe.Namespace }} >/dev/null 2>&1 && { printf "true"; break; } || { sleep 1; continue; }; done{{ else }} printf 1{{ end }}' # 等待两端gossipcluster启动完成，使用http请求判断服务是否启动
     - name: initRollback
       output:
         type: "string"
