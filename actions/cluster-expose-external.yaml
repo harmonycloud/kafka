@@ -149,7 +149,7 @@ spec:
       cmd:
         command:
           - |
-            {{- if ne .Step.waitForReady.output "true" }}
+            {{- if and (ne .Step.waitForReady.output "true") (or (eq .Necessary.handleType "create") (eq .Necessary.handleType "update")) }}
             echo "svc not found"
             exit 1
             {{- end }}
@@ -212,15 +212,15 @@ spec:
               fi
             fi
             {{- else if eq $.Necessary.handleType "delete" }}
-            kubectl delete -f /tmp/nodeport-service-${MIDDLEWARE_NAME}-kafka-external-svc-${index}-nodeport.yaml > /dev/null 2>&1
-            echo "Deleted NodePort Service: ${MIDDLEWARE_NAME}-kafka-external-svc-${index}-nodeport"
+            kubectl delete -f /tmp/nodeport-service-${MIDDLEWARE_NAME}-kafka-external-svc-{{ $index }}-nodeport.yaml > /dev/null 2>&1
+            echo "Deleted NodePort Service: ${MIDDLEWARE_NAME}-kafka-external-svc-{{ $index }}-nodeport"
             {{- end }}
             # 清理临时文件
-            rm -f /tmp/nodeport-service-${MIDDLEWARE_NAME}-kafka-external-svc-${index}-nodeport.yaml
+            rm -f /tmp/nodeport-service-${MIDDLEWARE_NAME}-kafka-external-svc-{{ $index }}-nodeport.yaml
             {{- end }}
             
             {{- if eq $.Necessary.exposeType "traefik" }}
-            cat > /tmp/traefik-ingress-${MIDDLEWARE_NAME}-kafka-external-svc-${index}-nodeport.yaml << EOF
+            cat > /tmp/traefik-ingress-${MIDDLEWARE_NAME}-kafka-external-svc-{{ $index }}-nodeport.yaml << EOF
             apiVersion: traefik.containo.us/v1alpha1
             kind: IngressRouteTCP
             metadata:
@@ -242,9 +242,9 @@ spec:
             EOF
 
             {{- if or (eq $.Necessary.handleType "create") (eq $.Necessary.handleType "update") }}
-            ERROR_OUTPUT=$(kubectl apply -f /tmp/traefik-ingress-${MIDDLEWARE_NAME}-kafka-external-svc-${index}-nodeport.yaml 2>&1)
+            ERROR_OUTPUT=$(kubectl apply -f /tmp/traefik-ingress-${MIDDLEWARE_NAME}-kafka-external-svc-{{ $index }}-nodeport.yaml 2>&1)
             if echo "$ERROR_OUTPUT" | grep -q "provided port is already allocated"; then
-              echo "Port {{ $value }} is already allocated for ${MIDDLEWARE_NAME}-kafka-external-svc-${index}-nodeport, skipping service creation"
+              echo "Port {{ $value }} is already allocated for ${MIDDLEWARE_NAME}-kafka-external-svc-{{ $index }}-nodeport, skipping service creation"
               execute_rollback
               exit 1
             else
@@ -258,11 +258,11 @@ spec:
               fi
             fi
             {{- else if eq $.Necessary.handleType "delete" }}
-            kubectl delete -f /tmp/traefik-ingress-${MIDDLEWARE_NAME}-kafka-external-svc-${index}-nodeport.yaml > /dev/null 2>&1
-            echo "Deleted Traefik IngressRouteTCP: ${MIDDLEWARE_NAME}-kafka-external-svc-${index}-nodeport"
+            kubectl delete -f /tmp/traefik-ingress-${MIDDLEWARE_NAME}-kafka-external-svc-{{ $index }}-nodeport.yaml > /dev/null 2>&1
+            echo "Deleted Traefik IngressRouteTCP: ${MIDDLEWARE_NAME}-kafka-external-svc-{{ $index }}-nodeport"
             {{- end }}
             # 清理临时文件
-            rm -f /tmp/traefik-ingress-${MIDDLEWARE_NAME}-kafka-external-svc-${index}-nodeport.yaml
+            rm -f /tmp/traefik-ingress-${MIDDLEWARE_NAME}-kafka-external-svc-{{ $index }}-nodeport.yaml
             {{- end }}
             {{- end }}
     - name: cleanupRollback
