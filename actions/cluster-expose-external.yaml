@@ -97,7 +97,7 @@ spec:
             {{- if or (eq .Necessary.handleType "create") (eq .Necessary.handleType "update") }}
             EXTERNAL_ADDRESS="{{- range $index, $value := .Necessary.ports }}{{ $.Necessary.host }}:{{ $value }}{{ if ne (add $index 1) (len $.Necessary.ports) }},{{ end }}{{- end }}"
             EXTERNAL_ENABLE=true
-            USE_NODEPORT=true
+            USE_NODEPORT=false
             {{- else if eq .Necessary.handleType "delete" }}
             EXTERNAL_ADDRESS=""
             EXTERNAL_ENABLE=false
@@ -166,7 +166,7 @@ spec:
             SELECTOR_YAML=$(kubectl get svc {{ $.Globe.MiddlewareName }}-kafka-external-svc-{{ $index }} -n ${NAMESPACE} -o jsonpath='{.spec.selector}' | sed 's/{"//g; s/"}//g; s/":"/: "/g; s/","/\n    /g; s/^/    /' | sed 's/$/"/')
 
             {{- if eq $.Necessary.exposeType "nodePort" }}
-            cat > /tmp/nodeport-service-${MIDDLEWARE_NAME}-kafka-external-svc-${index}-nodeport.yaml << EOF
+            cat > /tmp/nodeport-service-${MIDDLEWARE_NAME}-kafka-external-svc-{{ $index }}-nodeport.yaml << EOF
             apiVersion: v1
             kind: Service
             metadata:
@@ -195,10 +195,10 @@ spec:
             EOF
 
             {{- if or (eq $.Necessary.handleType "create") (eq $.Necessary.handleType "update") }}
-            ERROR_OUTPUT=$(kubectl apply -f /tmp/nodeport-service-${MIDDLEWARE_NAME}-kafka-external-svc-${index}-nodeport.yaml 2>&1)
+            ERROR_OUTPUT=$(kubectl apply -f /tmp/nodeport-service-${MIDDLEWARE_NAME}-kafka-external-svc-{{ $index }}-nodeport.yaml 2>&1)
             EXIT_CODE=$?
             if echo "$ERROR_OUTPUT" | grep -q "provided port is already allocated"; then
-              echo "Port {{ $value }} is already allocated for ${MIDDLEWARE_NAME}-kafka-external-svc-${index}-nodeport, skipping service creation"
+              echo "Port {{ $value }} is already allocated for ${MIDDLEWARE_NAME}-kafka-external-svc-{{ $index }}-nodeport, skipping service creation"
               execute_rollback
               exit 1
             else
