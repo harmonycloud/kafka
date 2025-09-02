@@ -149,13 +149,14 @@ spec:
       cmd:
         command:
           - |
+            # 加载回滚函数
+            source /tmp/rollback-functions.sh
+            
             {{- if and (ne .Step.waitForReady.output "true") (or (eq .Necessary.handleType "create") (eq .Necessary.handleType "update")) }}
             echo "svc not found"
             execute_rollback
             exit 1
             {{- end }}
-            # 加载回滚函数
-            source /tmp/rollback-functions.sh
 
             {{- range $index, $value := .Necessary.ports }}
             NAMESPACE="{{ $.Globe.Namespace }}"
