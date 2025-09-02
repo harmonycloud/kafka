@@ -90,14 +90,14 @@ spec:
                 target: {
                   alias: "{{ .Globe.MiddlewareName }}"
                   clusterName: "{{ .Globe.MiddlewareName }}"
-                  address: "{{ .Globe.MiddlewareName }}-gc-agent-svc"
+                  address: "{{ .Necessary.address }}"
                   clusterNamespace: "{{ .Globe.Namespace }}"
                 }
                 source: {
                   {{- if hasKey .Necessary.opposite "middlewareName" }}
                   alias: "{{ .Necessary.opposite.middlewareName }}"
                   clusterName: "{{ .Necessary.opposite.middlewareName }}"
-                  address: "{{ .Necessary.opposite.middlewareName }}-gc-agent-svc"
+                  address: "{{ .Necessary.opposite.address }}"
                   {{- end }}
                   {{- if hasKey .Necessary.opposite "namespace" }}
                   clusterNamespace: "{{ .Necessary.opposite.namespace }}"
