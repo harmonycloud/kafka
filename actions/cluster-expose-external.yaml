@@ -33,7 +33,7 @@ spec:
               externalEnable: false
               useNodePort: false
               {{- end }}
-              externalIPAddress: '{{- range $index, $value := .Necessary.ports }}{{- if or (eq $.Necessary.handleType "create") (eq $.Necessary.handleType "update") }}{{ $.Necessary.host }}:{{ $value }}{{ if ne (add $index 1) (len $.Necessary.ports) }},{{ end }}{{ end }}{{- end }}'
+              externalIPAddress: "{{- range $index, $value := .Necessary.ports }}{{- if or (eq $.Necessary.handleType "create") (eq $.Necessary.handleType "update") }}{{ $.Necessary.host }}:{{ $value }}{{ if ne (add $index 1) (len $.Necessary.ports) }},{{ end }}{{ end }}{{- end }}"
               statefulsetComponent: {
                 broker: {
                   spec: {
@@ -50,7 +50,7 @@ spec:
                               },
                               {
                                 name: "ExternalAddress"
-                                value: '{{- range $index, $value := .Necessary.ports }}{{- if or (eq $.Necessary.handleType "create") (eq $.Necessary.handleType "update") }}{{ $.Necessary.host }}:{{ $value }}{{ if ne (add $index 1) (len $.Necessary.ports) }},{{ end }}{{ end }}{{- end }}'
+                                value: "{{- range $index, $value := .Necessary.ports }}{{- if or (eq $.Necessary.handleType "create") (eq $.Necessary.handleType "update") }}{{ $.Necessary.host }}:{{ $value }}{{ if ne (add $index 1) (len $.Necessary.ports) }},{{ end }}{{ end }}{{- end }}"
                               },
                               {{- else if eq .Necessary.handleType "delete" }}
                               {
