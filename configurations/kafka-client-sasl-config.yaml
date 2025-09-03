@@ -1,0 +1,17 @@
+apiVersion: middleware.cn/v1
+kind: MiddlewareConfiguration
+metadata:
+  name: kafka-client-sasl-config
+spec:
+  template: |
+    apiVersion: v1
+    data:
+      kafka_client_jaas.conf: |-
+        KafkaClient {
+        org.apache.kafka.common.security.plain.PlainLoginModule required
+        username="admin"
+        password="Hc@Cloud01";
+        };
+    kind: ConfigMap
+    metadata:
+      name: {{ .Globe.Name }}-kafka-client-jaas-config

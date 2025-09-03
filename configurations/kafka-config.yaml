@@ -1,0 +1,123 @@
+apiVersion: middleware.cn/v1
+kind: MiddlewareConfiguration
+metadata:
+  name: kafka-config
+spec:
+  template: |
+    apiVersion: v1
+    data:
+      server.properties.tmp: |-
+        broker.id={brokerid}
+        log.dirs=/opt/kafka-logs/data
+        num.recovery.threads.per.data.dir=1
+        {{- if eq (int .Values.replicas) 1 }}
+        offsets.topic.replication.factor=1
+        transaction.state.log.replication.factor=1
+        transaction.state.log.min.isr=1
+        {{- else if eq .Values.activeActive.enable "true" }}
+        offsets.topic.replication.factor={{ .Values.args.offsetsReplicationFactor | default "4" }}
+        transaction.state.log.replication.factor={{ .Values.args.transactionReplicationFactor | default "4" }}
+        transaction.state.log.min.isr={{ .Values.args.minInsyncReplicas | default "3" }}
+        {{- else }}
+        offsets.topic.replication.factor={{ .Values.args.offsetsReplicationFactor | default "3" }}
+        transaction.state.log.replication.factor={{ .Values.args.transactionReplicationFactor | default "3" }}
+        transaction.state.log.min.isr={{ .Values.args.minInsyncReplicas | default "2" }}
+        {{- end }}
+        
+    
+        inter.broker.listener.name={inter.listener}
+        listener.security.protocol.map=INSIDE:PLAINTEXT,OUTSIDE:PLAINTEXT,SASL_INSIDE:SASL_PLAINTEXT,SASL_OUTSIDE:SASL_PLAINTEXT
+        listeners={listeners}
+        advertised.listeners={advertised.listeners}
+    
+    
+        # ====================系统相关======================
+        # num.network.threads broker处理消息的最大线程数  主要处理网络io，读写缓冲区数据，基本没有io等待。
+        num.network.threads={{ .Values.args.numNetworkThreads }}
+        # num.io.threads broker处理磁盘IO的线程数 主要进行磁盘io操作，高峰期可能有些io等待，因此配置需要大些。
+        num.io.threads={{ .Values.args.numIOThreads }}
+        # socket的发送缓冲区 socket.send.buffer.bytes
+        socket.send.buffer.bytes=102400
+        # socket的接受缓冲区 socket.receive.buffer.bytes
+        socket.receive.buffer.bytes=102400
+        # socket请求的最大数值，防止serverOOM  socket.request.max.bytes 根据实际业务调整 int类型数值，不要超出int范围。
+        socket.request.max.bytes=104857600
+        #每条消息的最大值977k
+        message.max.bytes=1000000
+    
+        # ====================Log相关======================
+        # 日志清理策略 选择有：delete和compact 主要针对过期数据的处理，或是日志文件达到限制的额度，会被 topic创建时的指定参数覆盖 log.cleanup.policy
+        log.cleanup.policy=delete
+        message.timestamp.type=LogAppendTime
+        # 数据存储的最大时间 超过这个时间 会根据log.cleanup.policy设置的策略处理数据 log.retention.hours
+        log.retention.hours={{ .Values.args.logRetentionHours }}
+        # 是否开启日志压缩 log.cleaner.enable
+        log.cleaner.enable=true
+        # 日志压缩运行的线程数 log.cleaner.threads
+        log.cleaner.threads=1
+        # 检查是触发日志清理的间隔 log.cleaner.backoff.ms
+        log.cleaner.backoff.ms=15000
+        # topic的分区是以一堆segment文件存储的，这个控制每个segment的大小，会被topic创建时的指定参数覆盖
+        log.segment.bytes=104857600
+        log.retention.check.interval.ms=300000
+    
+        # ====================Topic相关======================
+        auto.create.topics.enable={{ .Values.args.autoCreateTopicEnable }}
+        # 每个topic的分区个数  Partition的数量选取也会直接影响到Kafka集群的吞吐性能，配置过小会影响消费性能
+        {{- if eq .Values.activeActive.enable "true" }}
+        num.partitions={{ .Values.args.numPartitions | default "8" }}
+        {{- else }}
+        num.partitions={{ .Values.args.numPartitions | default "6" }}
+        {{- end }}
+        # 一个topic ，默认分区的replication个数 ，不得大于集群中broker的个数default.replication.factor  fetcher配置多可以提高follower的I/O并发度，单位时间内leader持有更多请求，相应负载会增大，需要根据机器硬件资源做权衡，建议适当调大
+        {{- if eq (int .Values.replicas) 1 }}
+        default.replication.factor=1
+        min.insync.replicas=1
+        {{- else if eq .Values.activeActive.enable "true" }}
+        default.replication.factor={{ .Values.args.defaultReplicationFactor | default "4" }}
+        min.insync.replicas={{ .Values.args.minInsyncReplicas | default "3" }}
+        {{- else }}
+        default.replication.factor={{ .Values.args.defaultReplicationFactor | default "3" }}
+        min.insync.replicas={{ .Values.args.minInsyncReplicas | default "2" }}
+        {{- end }}
+        # replica.fetch.max.bytes每个follower从leader拉取消息的最大字节数 默认值为1m过小，可适当调大
+        replica.fetch.max.bytes=5242880
+    
+        # ====================Producer相关======================
+        # 消息可靠性设置 request.required.acks -1等待所有备份分区返回成功后继续执行，可靠性最高  0只等待主分区保存成功，可靠性次之   1不等待保存成功返回，可靠性最低
+        request.required.acks=0
+        # request.timeout.ms Broker等待ack的超时时间，若等待时间超过此值，会返回客户端错误信息
+        request.timeout.ms=10000
+        # producer.type 同步异步模式。async表示异步，sync表示同步。如果设置成异步模式，可以允许生产者以batch的形式push数据，这样会极大的提高broker性能，推荐设置为异步
+        producer.type=async
+        # compression.codec message可进行压缩 该参数指定压缩格式可选参数为： “none”, “gzip” and “snappy”。为none不进行压缩
+        compression.codec=none
+        # compressed.topics 启用压缩的topic名称。若上面参数选择了一个压缩格式，那么压缩仅对本参数指定的topic有效，若本参数为空，则对所有topic有效。
+        # message.send.max.retries Producer发送失败时重试次数。若网络出现问题，可能会导致不断重试。
+        message.send.max.retries=3
+        # batch.num.messages 采用异步模式时，一个batch缓存的消息数量。达到这个数量值时producer才会发送消息
+        batch.num.messages=200
+        # queue.buffering.max.ms 启用异步模式时，producer缓存消息的时间。比如我们设置成1000时，它会缓存1秒的数据再一次发送出去，这样可以极大的增加broker吞吐量，但也会造成时效性的降低
+        queue.buffering.max.ms=5000
+        # queue.buffering.max.messages 采用异步模式时producer buffer 队列里最大缓存的消息数量，如果超过这个数值，producer就会阻塞或者丢掉消息
+        queue.buffering.max.messages=10000
+    
+        # ====================Consumer相关======================
+        # socket.timeout.ms 网络请求的socket超时时间。实际超时时间由max.fetch.wait + socket.timeout.ms 确定
+        socket.timeout.ms=65536
+        # auto.commit.enable 如果此值设置为true，consumer会周期性的把当前消费的offset值保存到zookeeper。当consumer失败重启之后将会使用此值作为新开始消费的值
+        auto.commit.enable=true
+        # auto.commit.interval.ms Consumer提交offset值到zookeeper的周期。
+        auto.commit.interval.ms=60000
+    
+    
+        zookeeper.connect={{ .Values.zookeeper.address }}:{{ .Values.zookeeper.port }}{{ .Values.zookeeper.path }}
+        zookeeper.connection.timeout.ms=18000
+        group.initial.rebalance.delay.ms=0
+        {{- range $k, $v := .Values.additionArgs }}
+        {{$k}}={{$v}}
+        {{- end }}
+    
+    kind: ConfigMap
+    metadata:
+      name: {{ .Globe.Name }}-kafka-config

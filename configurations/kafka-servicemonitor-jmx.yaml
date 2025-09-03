@@ -1,0 +1,28 @@
+apiVersion: middleware.cn/v1
+kind: MiddlewareConfiguration
+metadata:
+  name: kafka-servicemonitor-jmx
+spec:
+  template: |
+    apiVersion: monitoring.coreos.com/v1
+    kind: ServiceMonitor
+    metadata:
+      generation: 1
+      labels:
+        app: {{ .Globe.Name }}-broker-jmx-monitor
+      name: {{ .Globe.Name }}-broker-jmx-monitor
+    spec:
+      endpoints:
+        - interval: 30s
+          scrapeTimeout: 30s
+          port: metrics
+          scheme: http
+          relabelings:
+          - replacement: kafka
+            targetLabel: middleware
+          - sourceLabels: [service]
+            replacement: {{ .Globe.Name }}
+            targetLabel: service
+      selector:
+        matchLabels:
+          app: {{ .Globe.Name }}-svc

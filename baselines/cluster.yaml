@@ -1,0 +1,339 @@
+apiVersion: middleware.cn/v1
+kind: MiddlewareBaseline
+metadata:
+  name: kafka-cluster
+  annotations:
+    baselineName: "集群版"
+    description: "集群版基线,包含核心功能和必要依赖,适用于快速部署和基本应用场景,稳定可靠,易于扩展和维护."
+spec:
+  operatorBaseline:
+    name: kafka-operator-standard
+    gvkName: v1alpha1
+  necessary:
+    repository: ""
+    version: '{"type":"version","label":"版本","required":true,"default":"3.9.1"}'
+    resource:
+      kafka:
+        requests:
+          cpu: '{"type":"string","label":"CPU","required":true,"description":"请输入自定义配额,单位为Core","placeholder":"请输入自定义配额,单位为Core","default":"1"}'
+          memory: '{"type":"string","label":"内存","required":true,"description":"请输入自定义配额,单位为Gi","placeholder":"请输入自定义配额,单位为Gi","default":"4"}'
+        limits:
+          cpu: '{"type":"string","label":"CPU","required":true,"description":"请输入自定义配额,单位为Core","placeholder":"请输入自定义配额,单位为Core","default":"1"}'
+          memory: '{"type":"string","label":"内存","required":true,"description":"请输入自定义配额,单位为Gi","placeholder":"请输入自定义配额,单位为Gi","default":"4"}'
+        replicas: '{"type":"int","label":"实例数","required":true,"description":"节点数量，建议至少2个以保证高可用","default":3,"pattern":"^[1-9]\\d*$","placeholder":"请输入实例数"}'
+        volume:
+          size: '{"type":"int","label":"存储大小","required":true,"description":"请输入存储大小","pattern":"^[1-9]\\d*$","placeholder":"请输入存储大小"}'
+          storageClass: '{"type":"storageClass","label":"存储类","required":true,"description":"请选择存储","placeholder":"请选择存储"}'
+    zookeeper:
+      address: 10.103.25.184
+      port: 2181
+      path: hcactive
+  preActions:
+    - name: pre-kafka-alertrule-labels
+      parameters:
+        labels: {}
+      exposed: false
+    - name: pre-kafka-logging
+      parameters:
+        fileLogging: true
+        stdoutLogging: true
+      exposed: true
+    - name: pre-kafka-affinity
+      parameters:
+        podAntiAffinityTopologKey: "kubernetes.io/hostname"
+        podAntiAffinity: "soft"
+        nodeAffinity: { }
+      exposed: true
+    - name: pre-kafka-tolerations
+      parameters:
+        tolerations: [ ]
+      exposed: true
+    # - name: pre-kafka-manager-affinity
+    #   parameters:
+    #     nodeAffinity: { }
+    #   exposed: true
+    # - name: pre-kafka-manager-tolerations
+    #   parameters:
+    #     tolerations: [ ]
+    #   exposed: true
+    # - name: pre-kafka-exporter-affinity
+    #   parameters:
+    #     nodeAffinity: { }
+    #   exposed: true
+    # - name: pre-kafka-exporter-tolerations
+    #   parameters:
+    #     tolerations: [ ]
+    #   exposed: true
+    # - name: pre-kafka-cruise-affinity
+    #   parameters:
+    #     nodeAffinity: { }
+    #   exposed: true
+    # - name: pre-kafka-cruise-tolerations
+    #   parameters:
+    #     tolerations: [ ]
+    #   exposed: true
+  parameters:
+    statefulsetComponent:
+      broker:
+        spec:
+          template:
+            metadata:
+            spec:
+              initContainers:
+              - command:
+                - /bin/bash
+                - /init.sh
+                env:
+                - name: PodIP
+                  valueFrom:
+                    fieldRef:
+                      apiVersion: v1
+                      fieldPath: status.podIP
+                - name: PodName
+                  valueFrom:
+                    fieldRef:
+                      apiVersion: v1
+                      fieldPath: metadata.name
+                - name: NodeName
+                  valueFrom:
+                    fieldRef:
+                      apiVersion: v1
+                      fieldPath: spec.nodeName
+                - name: KafkaVersion
+                  value: kafka_2.13-{{ .Necessary.version }}
+                - name: EnableCruiseControl
+                  value: "false"
+                - name: EnableExternal
+                  value: "false"
+                - name: ExternalAddress
+                  value: "10.10.101.178:32010,10.10.101.178:32011,10.10.101.178:32012"
+                - name: EnableSASL
+                  value: "true"
+                - name: Mechanisms
+                  value: SCRAM-SHA-256
+                - name: BrokerUser
+                  value: admin
+                - name: BrokerPwd
+                  value: Hc@Cloud01
+                - name: Zookeeper
+                  value: '"{{ .Necessary.zookeeper.address }}:{{ .Necessary.zookeeper.port }}{{ if hasKey .Necessary.zookeeper "path" }}{{ .Necessary.zookeeper.path }}{{ end }}"'
+                imagePullPolicy: IfNotPresent
+                image: "{{ .Necessary.repository }}/kafka-init:2f07a7"
+                name: init
+                resources:
+                  limits:
+                    cpu: 1000m
+                    memory: 1Gi
+                  requests:
+                    cpu: 1000m
+                    memory: 1Gi
+                terminationMessagePath: /dev/termination-log
+                terminationMessagePolicy: File
+                volumeMounts:
+                - mountPath: /opt/kafka-logs
+                  name: kafka-message-data-volume
+                - mountPath: /opt/kafka-logs/server.properties.tmp
+                  name: kafka-config-volume
+                  subPath: server.properties.tmp
+              - command: ["/sbin/sysctl"]
+                args: ["-w", "vm.max_map_count=262144","net.core.somaxconn=32768"]
+                image: "{{ .Necessary.repository }}/busybox:1.0"
+                imagePullPolicy: IfNotPresent
+                name: kernel-init
+                resources:
+                  limits:
+                    cpu: 50m
+                    memory: 100Mi
+                  requests:
+                    cpu: 50m
+                    memory: 100Mi
+                securityContext:
+                  privileged: true
+                terminationMessagePath: /dev/termination-log
+                terminationMessagePolicy: File
+    deploymentComponent:
+      manager:
+        spec:
+          template:
+            metadata:
+            spec:
+      exporter:
+        spec:
+          template:
+            metadata:
+            spec:
+      cruiseControl:
+        spec:
+          template:
+            metadata:
+            spec:
+    version: kafka_2.13-{{ .Necessary.version }}
+    env:
+    - name: TZ
+      value: Asia/Shanghai
+    imagePolicy: IfNotPresent
+    brokerImage: "{{ .Necessary.repository }}/kafka:3.9.1"
+    initImage: "{{ .Necessary.repository }}/kafka-init:2f07a7"
+    brokerCmNm: "{{ .Globe.Name }}-kafka-config"
+    brokerLogCmNm: "{{ .Globe.Name }}-kafka-log4j"
+    cruiseControl:
+      enable: false
+      replicas: 1
+      jvm: 512M
+      cruiseControlImage: "{{ .Necessary.repository }}/cruise-control:2.5.108"
+      cruiseControlCmNm: "{{ .Globe.Name }}-cruise-control-config"
+      cruiseControlCapacityCmNm: "{{ .Globe.Name }}-cruise-control-capacity-config"
+      cruiseControlLogCmNm: "{{ .Globe.Name }}-cruise-control-log-config"
+      resources:
+        requests:
+          cpu: "500m"
+          memory: 1Gi
+        limits:
+          cpu: "500m"
+          memory: 1Gi
+    brokerLivenessProbe:
+      failureThreshold: 5
+      initialDelaySeconds: 60
+      periodSeconds: 3
+      successThreshold: 1
+      timeoutSeconds: 20
+    brokerReadinessProbe:
+      failureThreshold: 3
+      initialDelaySeconds: 5
+      periodSeconds: 5
+      successThreshold: 1
+      timeoutSeconds: 20
+    brokerStartUpProbe:
+      failureThreshold: 60
+      initialDelaySeconds: 5
+      periodSeconds: 10
+      successThreshold: 1
+      timeoutSeconds: 20
+    sasl:
+      enable: true
+      mechanisms: SCRAM-SHA-256
+      brokerAccount:
+        user: admin
+        password: Hc@Cloud01
+    saslEnable: true
+    jmxEnable: true
+    brokerServerJaasCmNm: "{{ .Globe.Name }}-kafka-server-jaas-config"
+    brokerClientJaasCmNm: "{{ .Globe.Name }}-kafka-client-jaas-config"
+    jvm: 2G
+    exporterImage: "{{ .Necessary.repository }}/kafka-exporter:v1.3.1"
+    exporterReplicas: 1
+    exporterResourceCpu: "200m"
+    exporterResourceMem: "512Mi"
+    replicas: "{{ .Necessary.resource.kafka.replicas }}"
+    hostNetwork: false
+    externalEnable: false
+    useNodePort: true
+    nodePort: 32010
+    externalIPAddress: "10.10.101.178:32010,10.10.101.178:32011,10.10.101.178:32012"
+    kafkaManagerEnable: true
+    managerImage: "{{ .Necessary.repository }}/kafka-manager:1.1.0"
+    managerReplicas: 1
+    managerResourceCpu: "500m"
+    managerResourceMem: "512Mi"
+    kafkaManagerAuth:
+      enable: false
+      user: admin
+      pwd: "Hc@Cloud01"
+    zookeeperSvc: '"{{ .Necessary.zookeeper.address }}:{{ .Necessary.zookeeper.port }}{{ if hasKey .Necessary.zookeeper "path" }}{{ .Necessary.zookeeper.path }}{{ end }}"'
+    limits:
+      cpu: '"{{ .Necessary.resource.kafka.limits.cpu }}"'
+      memory: '"{{ .Necessary.resource.kafka.limits.memory }}"'
+    requests:
+      cpu: '"{{ .Necessary.resource.kafka.requests.cpu }}"'
+      memory: '"{{ .Necessary.resource.kafka.requests.memory }}"'
+    volumeClaimTemplates:
+      - metadata:
+          creationTimestamp: null
+          name: kafka-message-data-volume
+        spec:
+          accessModes:
+            - ReadWriteOnce
+          dataSource: null
+          resources:
+            requests:
+              storage: "{{ .Necessary.resource.kafka.volume.size }}"
+          storageClassName: "{{ .Necessary.resource.kafka.volume.storageClass }}"
+  configurations:
+    - name: kafka-alertrule
+      values:
+        replicas: "{{ .Parameters.replicas }}"
+    - name: kafka-connection-credential
+      values: {}
+    - name: kafka-cruise-control-capacity-config
+      values:
+        cruiseControl:
+          capacity:
+            disk: "100000"
+            cpu: "100"
+            network_in: "10000"
+            network_out: "10000"
+    - name: kafka-cruise-control-config
+      values:
+        replicas: "{{ .Parameters.replicas }}"
+        zookeeper:
+          address: '"{{ .Necessary.zookeeper.address }}"'
+          port: "{{ .Necessary.zookeeper.port }}"
+          path: "{{ .Necessary.zookeeper.path }}"
+    - name: kafka-cruise-control-log-config
+      values: {}
+    - name: kafka-client-sasl-config
+      values: { }
+    - name: kafka-serviceaccount
+      values:
+        activeActive:
+          enable: '{{ if hasKey .Parameters.statefulsetComponent.broker.spec.template.spec "serviceAccountName" }}true{{ end }}'
+    - name: kafka-clusterrole
+      values:
+        activeActive:
+          enable: '{{ if hasKey .Parameters.statefulsetComponent.broker.spec.template.spec "serviceAccountName" }}true{{ end }}'
+    - name: kafka-clusterrolebinding
+      values:
+        activeActive:
+          enable: '{{ if hasKey .Parameters.statefulsetComponent.broker.spec.template.spec "serviceAccountName" }}true{{ end }}'
+    - name: kafka-config
+      values:
+        replicas: "{{ .Parameters.replicas }}"
+        activeActive:
+          enable: '{{ if hasKey .Parameters.statefulsetComponent.broker.spec.template.spec "serviceAccountName" }}true{{ end }}'
+        args:
+          offsetsReplicationFactor:
+          transactionReplicationFactor:
+          minInsyncReplicas:
+          numNetworkThreads: 4
+          numIOThreads: 8
+          logRetentionHours: 72
+          autoCreateTopicEnable: true
+          numPartitions:
+          defaultReplicationFactor:
+          zookeeper:
+            address: '"{{ .Necessary.zookeeper.address }}"'
+            port: "{{ .Necessary.zookeeper.port }}"
+            path: "{{ .Necessary.zookeeper.path }}"
+          additionArgs: {}
+    - name: kafka-log4j
+      values:
+        args:
+          fileLogRetainCount: 2
+          fileLogMaxFileSize: 500
+    - name: kafka-server-sasl-config
+      values:
+        sasl:
+          #支持SCRAM-SHA-256和PLAIN
+          mechanisms: SCRAM-SHA-256
+          #PLAIN模式下 定义client和broker交互使用的账户
+          clientAccount:
+            user: kafka
+            password: Hc@Cloud01
+          #SCRAM-SHA-256和PLAIN 通用的broker内部交互使用的账户（管理员账户）
+          brokerAccount:
+            user: admin
+            password: Hc@Cloud01
+    - name: kafka-servicemonitor-exporter
+      values: {}
+    - name: kafka-servicemonitor-jmx
+      values: {}

@@ -1,0 +1,223 @@
+apiVersion: middleware.cn/v1
+kind: MiddlewareActionBaseline
+metadata:
+  name: kafka-disaster
+spec:
+  baselineType: "OpsAction"
+  actionType: "gossipDisaster"
+  necessary:
+    handleType: ""
+    address: ""
+    password: "string"
+    role: "string"
+    opposite:
+      middlewareName: "string"
+      address: ""
+      password: "string"
+      clusterId: ""
+      namespace: ""
+    gossip:
+      advertiseAddr: ""
+      advertisePort: ""
+      repository: "string"
+      target:
+        advertiseAddr: ""
+        advertisePort: ""
+  steps:
+    - name: create-gossip-service
+      type: "KubectlEdit" # KubectlGet、KubectlEdit、KubectlExec、Exec、HTTP
+      cue: |
+        output: {
+          spec: parameters.spec
+        }
+        parameters: {
+          spec: {
+            {{- if eq .Necessary.handleType "create" }}
+            ports: [
+              {
+                name: "tcp"
+                port: 8081
+                protocol: "TCP"
+                targetPort: 8081
+              },
+              {
+                name: "udp"
+                port: 8081
+                protocol: "UDP"
+                targetPort: 8081
+              }
+            ]
+            selector: {
+              "app.kubernetes.io/instance": "{{ .Globe.MiddlewareName }}-gc"
+              "app.kubernetes.io/name": "agent"
+            }
+            type: "ClusterIP"
+            {{ end }}
+          }
+          resource: {
+            apiversion: "v1"
+            kind: "Service"
+            name: "{{ .Globe.MiddlewareName }}-gc-agent-svc"
+            namespace: "{{ .Globe.Namespace }}"
+            labels: {
+              "middleware.cn/app": "{{ .Globe.MiddlewareName }}"
+            }
+          }
+        }
+    - name: create-data-syncer # 创建数据同步器
+      type: "KubectlEdit" # KubectlGet、KubectlEdit、KubectlExec、Exec、HTTP
+      cue: |
+        output: {
+          spec: parameters.spec
+        }
+        parameters: {
+          spec: {
+            {{- if ne .Necessary.handleType "delete" }}
+            enable: false
+            helmvalues: {
+              resources: {
+                limits: {
+                  cpu: "1"
+                  memory: "2Gi"
+                }
+                requests: {
+                  cpu: "1"
+                  memory: "2Gi"
+                }
+              }
+              config: {
+                replicas: 1
+                target: {
+                  sasl: {
+                    enable: true
+                    mechanism: SCRAM-SHA-256
+                  }
+                  alias: "{{ .Globe.MiddlewareName }}"
+                  clusterName: "{{ .Globe.MiddlewareName }}"
+                  address: "{{ .Necessary.address }}"
+                  clusterNamespace: "{{ .Globe.Namespace }}"
+                }
+                source: {
+                  sasl: {
+                    enable: true
+                    mechanism: SCRAM-SHA-256
+                  }
+                  {{- if hasKey .Necessary.opposite "middlewareName" }}
+                  alias: "{{ .Necessary.opposite.middlewareName }}"
+                  clusterName: "{{ .Necessary.opposite.middlewareName }}"
+                  address: "{{ .Necessary.opposite.address }}"
+                  {{- end }}
+                  {{- if hasKey .Necessary.opposite "namespace" }}
+                  clusterNamespace: "{{ .Necessary.opposite.namespace }}"
+                  {{- end }}
+                }
+              }
+            }
+            {{- end }}
+          }
+          resource: {
+            apiversion: "mirrormaker.middleware.hc.cn/v1alpha1"
+            kind: "MirrorMakerCluster"
+            name: "{{ .Globe.MiddlewareName }}-data"
+            namespace: "{{ .Globe.Namespace }}"
+            labels: {
+              oppositeClusterId: "{{ .Necessary.opposite.clusterId | default "" }}"
+            }
+          }
+        }
+    - name: create-gossip-cluster
+      type: "KubectlEdit" # KubectlGet、KubectlEdit、KubectlExec、Exec、HTTP
+      cue: |
+        output: {
+          spec: parameters.spec
+        }
+        parameters: {
+          spec: {
+            {{- if ne .Necessary.handleType "delete" }}
+            DRCluster: {
+              {{- if hasKey .Necessary "handleType" }}
+              clusterName: "{{ .Globe.MiddlewareName }}"
+              {{- end }}
+              clusterNamespace: "{{ .Globe.Namespace }}"
+              clusterKind: "kafkacluster"
+              operateEndpoint: "replicator.middleware-operator:8082"
+              replicatorKind: "PgsqlReplicator"
+              replicatorName: "{{ .Globe.MiddlewareName }}-data"
+              replicatorNamespace: "{{ .Globe.Namespace }}"
+              {{- if hasKey .Necessary "role" }}
+              role: "{{ .Necessary.role }}"
+              {{- end }}
+            }
+            config: {
+              {{- if hasKey .Necessary.gossip "advertiseAddr" }}
+              advertiseAddr: "{{ .Necessary.gossip.advertiseAddr }}"
+              {{- end }}
+              {{- if hasKey .Necessary.gossip "advertisePort" }}
+              advertisePort: {{ .Necessary.gossip.advertisePort }}
+              {{- end }}
+              joinInterval: 10
+              peers: [
+                {
+                {{- if hasKey .Necessary.gossip "target" }}
+                  {{- if hasKey .Necessary.gossip.target "advertiseAddr" }}
+                  advertiseAddr: "{{ .Necessary.gossip.target.advertiseAddr }}"
+                  {{- end }}
+                  {{- if hasKey .Necessary.gossip.target "advertisePort" }}
+                  advertisePort: {{ .Necessary.gossip.target.advertisePort }}
+                  {{- end }}
+                {{- end }}
+                },
+              ]
+              probeInterval: 5
+              pushPullInterval: 10
+              stateSyncInterval: 10
+            }
+            helmValues: {
+              image: {
+                {{- if hasKey .Necessary.gossip "repository" }}
+                repository: "{{ .Necessary.gossip.repository }}"
+                {{- end }}
+              }
+              replicas: 1
+            }
+            meta: {
+              {{- if eq .Necessary.handleType "create" }}
+              {{- if hasKey .Necessary "role" }}
+              groupID: {{ if eq .Necessary.role "master" }}1{{ else }}2{{ end }}
+              {{- end }}
+              {{- end }}
+              {{- if hasKey .Necessary "opposite" }}
+              {{- if hasKey .Necessary.opposite "clusterId" }}
+              region: "{{ .Necessary.opposite.clusterId }}"
+              {{- end }}
+              {{- end }}
+            }
+            {{ end }}
+          }
+          resource: {
+            apiversion: "gossip.middleware.hc.cn/v1alpha1"
+            kind: "GossipCluster"
+            name: "{{ .Globe.MiddlewareName }}-gc"
+            namespace: "{{ .Globe.Namespace }}"
+          }
+        }
+    - name: updateMiddlewareAnnotations
+      cmd:
+        command:
+          - '{{ if eq .Necessary.handleType "create" }}kubectl annotate mid {{ .Globe.MiddlewareName }} -n {{ .Globe.Namespace }} middleware.cn/disasterSyncer="gossip.middleware.hc.cn/v1alpha1/GossipCluster/{{ .Globe.MiddlewareName }}-gc"{{ else if eq .Necessary.handleType "delete" }}kubectl annotate mid {{ .Globe.MiddlewareName }} -n {{ .Globe.Namespace }} middleware.cn/disasterSyncer-{{ else }}printf 1{{ end }}'
+          - "&&"
+          - '{{ if eq .Necessary.handleType "create" }}kubectl annotate mid {{ .Globe.MiddlewareName }} -n {{ .Globe.Namespace }} middleware.cn/dataSyncer="mirrormaker.middleware.hc.cn/v1alpha1/MirrorMakerCluster/{{ .Globe.MiddlewareName }}-data"{{ else if eq .Necessary.handleType "delete" }}kubectl annotate mid {{ .Globe.MiddlewareName }} -n {{ .Globe.Namespace }} middleware.cn/dataSyncer-{{ else }}printf 1{{ end }}'
+          - "&&"
+          - '{{ if eq .Necessary.handleType "create" }}kubectl annotate mid {{ .Globe.MiddlewareName }} -n {{ .Globe.Namespace }} middleware.cn/oppositeClusterId="{{ .Necessary.opposite.clusterId }}"{{ else if eq .Necessary.handleType "delete" }}kubectl annotate mid {{ .Globe.MiddlewareName }} -n {{ .Globe.Namespace }} middleware.cn/oppositeClusterId-{{ else }}printf 1{{ end }}'
+    - name: deleteDataSyncer
+      cmd:
+        command:
+          - '{{ if ne .Necessary.handleType "delete" }}printf 1{{ else }}kubectl delete mirrormakercluster {{ .Globe.MiddlewareName }}-data -n {{ .Globe.Namespace }}{{ end }}'
+    - name: deleteGossipCluster
+      cmd:
+        command:
+          - '{{ if ne .Necessary.handleType "delete" }}printf 1{{ else }}kubectl delete gossipcluster {{ .Globe.MiddlewareName }}-gc -n {{ .Globe.Namespace }}{{ end }}'
+    - name: deleteGossipService
+      cmd:
+        command:
+          - '{{ if ne .Necessary.handleType "delete" }}printf 1{{ else }}kubectl delete svc {{ .Globe.MiddlewareName }}-gc-agent-svc -n {{ .Globe.Namespace }}{{ end }}'
