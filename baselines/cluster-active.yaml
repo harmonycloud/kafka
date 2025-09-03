@@ -288,20 +288,20 @@ spec:
     - name: kafka-serviceaccount
       values:
         activeActive:
-          enable: '{{ if hasKey .Parameters.statefulsetComponent.broker.spec.template.spec "serviceAccountName" }}true{{ end }}'
+          enable: '{{ if hasKey .Parameters.statefulsetComponent.broker.spec.template.spec "serviceAccountName" }}"true"{{ end }}'
     - name: kafka-clusterrole
       values:
         activeActive:
-          enable: '{{ if hasKey .Parameters.statefulsetComponent.broker.spec.template.spec "serviceAccountName" }}true{{ end }}'
+          enable: '{{ if hasKey .Parameters.statefulsetComponent.broker.spec.template.spec "serviceAccountName" }}"true"{{ end }}'
     - name: kafka-clusterrolebinding
       values:
         activeActive:
-          enable: '{{ if hasKey .Parameters.statefulsetComponent.broker.spec.template.spec "serviceAccountName" }}true{{ end }}'
+          enable: '{{ if hasKey .Parameters.statefulsetComponent.broker.spec.template.spec "serviceAccountName" }}"true"{{ end }}'
     - name: kafka-config
       values:
         replicas: "{{ .Parameters.replicas }}"
         activeActive:
-          enable: '{{ if hasKey .Parameters.statefulsetComponent.broker.spec.template.spec "serviceAccountName" }}true{{ end }}'
+          enable: '{{ if hasKey .Parameters.statefulsetComponent.broker.spec.template.spec "serviceAccountName" }}"true"{{ end }}'
         args:
           offsetsReplicationFactor:
           transactionReplicationFactor:
