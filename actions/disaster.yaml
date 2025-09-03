@@ -75,6 +75,9 @@ spec:
             {{- if ne .Necessary.handleType "delete" }}
             enable: false
             helmvalues: {
+              image: {
+                repository: "{{ .Necessary.gossip.repository }}"
+              }
               resources: {
                 limits: {
                   cpu: "1"
