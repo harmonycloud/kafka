@@ -236,11 +236,11 @@ spec:
             spec:
               entryPoints:
               - {{ $.Necessary.traefikName }}-p{{ $value }}
-                routes:
+              routes:
               - match: HostSNI ('*')
                 services:
-              - name: ${MIDDLEWARE_NAME}-kafka-external-svc-{{ $index }}
-                port: ${PORT}
+                - name: ${MIDDLEWARE_NAME}-kafka-external-svc-{{ $index }}
+                  port: ${PORT}
             EOF
 
             {{- if or (eq $.Necessary.handleType "create") (eq $.Necessary.handleType "update") }}
