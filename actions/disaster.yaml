@@ -131,7 +131,7 @@ spec:
               clusterName: "{{ .Globe.MiddlewareName }}"
               {{- end }}
               clusterNamespace: "{{ .Globe.Namespace }}"
-              clusterKind: "postgresql"
+              clusterKind: "kafkacluster"
               operateEndpoint: "replicator.middleware-operator:8082"
               replicatorKind: "PgsqlReplicator"
               replicatorName: "{{ .Globe.MiddlewareName }}-data"
