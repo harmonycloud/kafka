@@ -89,8 +89,8 @@ spec:
                 replicas: 1
                 target: {
                   sasl: {
-                    enable: true
-                    mechanism: SCRAM-SHA-256
+                    enable: "true"
+                    mechanism: "SCRAM-SHA-256"
                   }
                   alias: "{{ .Globe.MiddlewareName }}"
                   clusterName: "{{ .Globe.MiddlewareName }}"
@@ -99,8 +99,8 @@ spec:
                 }
                 source: {
                   sasl: {
-                    enable: true
-                    mechanism: SCRAM-SHA-256
+                    enable: "true"
+                    mechanism: "SCRAM-SHA-256"
                   }
                   {{- if hasKey .Necessary.opposite "middlewareName" }}
                   alias: "{{ .Necessary.opposite.middlewareName }}"
