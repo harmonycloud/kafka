@@ -88,12 +88,20 @@ spec:
               config: {
                 replicas: 1
                 target: {
+                  sasl: {
+                    enable: true
+                    mechanism: SCRAM-SHA-256
+                  }
                   alias: "{{ .Globe.MiddlewareName }}"
                   clusterName: "{{ .Globe.MiddlewareName }}"
                   address: "{{ .Necessary.address }}"
                   clusterNamespace: "{{ .Globe.Namespace }}"
                 }
                 source: {
+                  sasl: {
+                    enable: true
+                    mechanism: SCRAM-SHA-256
+                  }
                   {{- if hasKey .Necessary.opposite "middlewareName" }}
                   alias: "{{ .Necessary.opposite.middlewareName }}"
                   clusterName: "{{ .Necessary.opposite.middlewareName }}"
