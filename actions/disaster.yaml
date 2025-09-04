@@ -73,7 +73,6 @@ spec:
         parameters: {
           spec: {
             {{- if ne .Necessary.handleType "delete" }}
-            enable: false
             helmvalues: {
               {{- if hasKey .Necessary "address" }}
               image: {
