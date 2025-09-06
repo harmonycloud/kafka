@@ -193,6 +193,7 @@ spec:
             EOF
 
             {{- if or (eq $.Necessary.handleType "create") (eq $.Necessary.handleType "update") }}
+            kubectl label svc ${MIDDLEWARE_NAME}-manager-svc middleware.cn/source="actionbaseline" middleware.cn/sourcename="kafka-cluster-expose-manager" --overwrite
             ERROR_OUTPUT=$(kubectl apply -f /tmp/traefik-ingress-${MIDDLEWARE_NAME}-manager-svc-nodeport.yaml 2>&1)
             EXIT_CODE=$?
             if echo "$ERROR_OUTPUT" | grep -q "provided port is already allocated"; then
