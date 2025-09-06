@@ -203,6 +203,7 @@ spec:
             else
               # 如果创建成功，添加到回滚列表
               if [ $EXIT_CODE -eq 0 ]; then
+                kubectl label svc ${MIDDLEWARE_NAME}-manager-svc -n ${NAMESPACE} middleware.cn/source="actionbaseline" middleware.cn/sourcename="kafka-cluster-expose-manager" --overwrite
                 add_to_rollback "kubectl delete ingressroutetcp ${MIDDLEWARE_NAME}-manager-svc-nodeport -n ${NAMESPACE} --ignore-not-found=true"
               else
                 echo "Failed to create Traefik IngressRouteTCP: ${MIDDLEWARE_NAME}-manager-svc-nodeport"
@@ -212,6 +213,7 @@ spec:
               fi
             fi
             {{- else if eq $.Necessary.handleType "delete" }}
+            kubectl label svc ${MIDDLEWARE_NAME}-manager-svc -n ${NAMESPACE} middleware.cn/source- middleware.cn/sourcename-
             kubectl delete -f /tmp/traefik-ingress-${MIDDLEWARE_NAME}-manager-svc-nodeport.yaml > /dev/null 2>&1
             echo "Deleted Traefik IngressRouteTCP: ${MIDDLEWARE_NAME}-manager-svc-nodeport"
             {{- end }}
