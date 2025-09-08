@@ -9,6 +9,7 @@ spec:
   actionType: "expose"
   supportedBaselines:
     - "kafka-cluster"
+    - "kafka-cluster-active"
   necessary:
     handleType: '{"type":"enum","label":"handleType","required":true,"options":"create,update","visible": true}' # create、delete
     exposeType: '{"type":"enum","label":"exposeType","required":true,"options":"NodePort,Ingress-TCP","visible": true}' # nodePort、traefik
