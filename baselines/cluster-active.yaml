@@ -21,7 +21,7 @@ spec:
         limits:
           cpu: '{"type":"string","label":"CPU","required":true,"description":"请输入自定义配额,单位为Core","placeholder":"请输入自定义配额,单位为Core","default":"1"}'
           memory: '{"type":"string","label":"内存","required":true,"description":"请输入自定义配额,单位为Gi","placeholder":"请输入自定义配额,单位为Gi","default":"4"}'
-        replicas: '{"type":"int","label":"实例数","required":true,"description":"节点数量，请输入4或4以上的偶数","default":4,"pattern":"^4$|^[68]\\d*[02468]$|^[1-9]\\d+[02468]$","placeholder":"请输入实例数"}'
+        replicas: '{"type":"int","label":"实例数","required":true,"description":"节点数量，请输入4或4以上的偶数","default":4,"pattern":"^4$|^[68]\d*[02468]$|^[1-9]\d+[02468]$","placeholder":"请输入实例数"}'
         volumes: ""
     zookeeper:
       address: 10.103.25.184
