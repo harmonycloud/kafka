@@ -3,7 +3,7 @@ kind: MiddlewareActionBaseline
 metadata:
   name: kafka-disaster
 spec:
-  baselineType: "OpsAction"
+  baselineType: "NormalAction"
   actionType: "gossipDisaster"
   necessary:
     handleType: ""
