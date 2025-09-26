@@ -37,28 +37,28 @@ spec:
         # num.io.threads broker处理磁盘IO的线程数 主要进行磁盘io操作，高峰期可能有些io等待，因此配置需要大些。
         num.io.threads={{ .Values.args.numIOThreads }}
         # socket的发送缓冲区 socket.send.buffer.bytes
-        socket.send.buffer.bytes=102400
+        socket.send.buffer.bytes={{ .Values.args.socketSendBufferBytes }}  
         # socket的接受缓冲区 socket.receive.buffer.bytes
-        socket.receive.buffer.bytes=102400
+        socket.receive.buffer.bytes={{ .Values.args.socketReceiveBufferBytes }} 
         # socket请求的最大数值，防止serverOOM  socket.request.max.bytes 根据实际业务调整 int类型数值，不要超出int范围。
-        socket.request.max.bytes=104857600
+        socket.request.max.bytes={{ .Values.args.socketRequestMaxBytes }}  
         #每条消息的最大值977k
         message.max.bytes=1000000
     
         # ====================Log相关======================
         # 日志清理策略 选择有：delete和compact 主要针对过期数据的处理，或是日志文件达到限制的额度，会被 topic创建时的指定参数覆盖 log.cleanup.policy
-        log.cleanup.policy=delete
+        log.cleanup.policy={{ .Values.args.logCleanupPolicy }}
         message.timestamp.type=LogAppendTime
         # 数据存储的最大时间 超过这个时间 会根据log.cleanup.policy设置的策略处理数据 log.retention.hours
         log.retention.hours={{ .Values.args.logRetentionHours }}
         # 是否开启日志压缩 log.cleaner.enable
-        log.cleaner.enable=true
+        log.cleaner.enable={{ .Values.args.logCleanerEnable }} 
         # 日志压缩运行的线程数 log.cleaner.threads
-        log.cleaner.threads=1
+        log.cleaner.threads={{ .Values.args.logCleanerThreads }}
         # 检查是触发日志清理的间隔 log.cleaner.backoff.ms
-        log.cleaner.backoff.ms=15000
+        log.cleaner.backoff.ms={{ .Values.args.logCleanerBackoffMs }}
         # topic的分区是以一堆segment文件存储的，这个控制每个segment的大小，会被topic创建时的指定参数覆盖
-        log.segment.bytes=104857600
+        log.segment.bytes={{ .Values.args.logSegmentBytes }}
         log.retention.check.interval.ms=300000
     
         # ====================Topic相关======================
@@ -111,7 +111,7 @@ spec:
         auto.commit.interval.ms=60000
     
     
-        zookeeper.connect={{ .Values.zookeeper.address }}:{{ .Values.zookeeper.port }}{{ .Values.zookeeper.path }}
+        zookeeper.connect={{ .Values.zookeeper.address }}:{{ .Values.zookeeper.port }}/{{ .Values.zookeeper.path }}
         zookeeper.connection.timeout.ms=18000
         group.initial.rebalance.delay.ms=0
         {{- range $k, $v := .Values.additionArgs }}

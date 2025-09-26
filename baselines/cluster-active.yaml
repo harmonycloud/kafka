@@ -317,6 +317,14 @@ spec:
             port: "{{ .Necessary.zookeeper.port }}"
             path: "{{ .Necessary.zookeeper.path }}"
           additionArgs: {}
+          socketSendBufferBytes: 102400
+          socketReceiveBufferBytes: 102400
+          socketRequestMaxBytes: 104857600
+          logCleanupPolicy: delete
+          logCleanerEnable: true
+          logCleanerThreads: 1
+          logCleanerBackoffMs: 15000
+          logSegmentBytes: 104857600
     - name: kafka-log4j
       values:
         args:
