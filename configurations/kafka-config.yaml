@@ -111,7 +111,7 @@ spec:
         auto.commit.interval.ms=60000
     
     
-        zookeeper.connect={{ .Values.zookeeper.address }}:{{ .Values.zookeeper.port }}/{{ .Values.zookeeper.path }}
+        zookeeper.connect={{ .Values.zookeeper.address }}:{{ .Values.zookeeper.port }}{{ .Values.zookeeper.path }}
         zookeeper.connection.timeout.ms=18000
         group.initial.rebalance.delay.ms=0
         {{- range $k, $v := .Values.additionArgs }}
