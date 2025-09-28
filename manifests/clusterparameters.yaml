@@ -1,7 +1,7 @@
 middlewareDefinition: kafka-cluster
 values:
   - name: kafka
-    path:
+    path: spec|configurations|kafka-config|values|args
     parameters:
       - numNetworkThreads:
           - name: default
