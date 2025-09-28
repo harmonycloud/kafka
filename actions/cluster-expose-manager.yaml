@@ -3,7 +3,7 @@ kind: MiddlewareActionBaseline
 metadata:
   name: kafka-cluster-expose-manager
   annotations:
-    alias: "管理页面"
+    alias: "服务暴露-管理页面"
 spec:
   baselineType: "NormalAction"
   actionType: "expose"
