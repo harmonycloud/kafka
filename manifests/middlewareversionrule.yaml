@@ -9,3 +9,6 @@ crossUpgradeRules:
     - "3.9.x"
   "3.1.x":
     - "3.1.x"
+crossDowngradeRules:
+  "3.9.x": []
+  "3.1.x": []
