@@ -1,8 +1,11 @@
 mainVersionGroups:
-  "3.x":
+  "3.9.x":
     - "3.9.1"
+  "3.1.x":
     - "3.1.0"
 
 crossUpgradeRules:
-  "3.x":
-    - "3.x"
+  "3.9.x":
+    - "3.9.x"
+  "3.1.x":
+    - "3.1.x"
