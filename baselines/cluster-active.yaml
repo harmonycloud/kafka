@@ -102,9 +102,9 @@ spec:
                       apiVersion: v1
                       fieldPath: spec.nodeName
                 - name: KafkaVersion
-                  value: kafka_2.13-{{ .Necessary.version }}
+                  value: "kafka_2.13-{{ .Necessary.version }}"
                 - name: EnableCruiseControl
-                  value: "false"
+                  value: '{{ if contains "3.9" .Necessary.version }}false{{ else }}true{{ end }} | quote'
                 - name: EnableExternal
                   value: "false"
                 - name: ExternalAddress
@@ -169,17 +169,17 @@ spec:
           template:
             metadata:
             spec:
-    version: kafka_2.13-{{ .Necessary.version }}
+    version: 'kafka_2.13-{{ if contains "3.1" .Necessary.version }}3.1.0{{ else }}3.9.1{{ end }}'
     env:
     - name: TZ
       value: Asia/Shanghai
     imagePolicy: IfNotPresent
-    brokerImage: "{{ .Necessary.repository }}/kafka:3.9.1"
+    brokerImage: '{{ .Necessary.repository }}/kafka:{{ if contains "3.1" .Necessary.version }}v3.1-3{{ else }}3.9.1{{ end }}'
     initImage: "{{ .Necessary.repository }}/kafka-init:2f07a7"
     brokerCmNm: "{{ .Globe.Name }}-kafka-config"
     brokerLogCmNm: "{{ .Globe.Name }}-kafka-log4j"
     cruiseControl:
-      enable: false
+      enable: '{{ if contains "3.9" .Necessary.version }}false{{ else }}true{{ end }}'
       replicas: 1
       jvm: 512M
       cruiseControlImage: "{{ .Necessary.repository }}/cruise-control:2.5.108"
