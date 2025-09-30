@@ -222,7 +222,7 @@ spec:
         spec:
           containers:
             - name: kafka-operator
-              image: '{{ if ne .Globe.repository "" }}{{ .Globe.repository }}/{{ end }}{{ .Globe.project }}/kafka-operator:c9f68b'
+              image: '{{ if ne .Globe.repository "" }}{{ .Globe.repository }}/{{ end }}{{ .Globe.project }}/kafka-operator:v1.13.0'
               imagePullPolicy: IfNotPresent
               command:
                 - /manager
