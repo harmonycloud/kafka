@@ -1,5 +1,5 @@
 name: Kafka # 中间件类型
-version: 1.13.0-1.0.0 # 包版本
+version: 1.13.0-1.1.0 # 包版本
 app:
   version: # 中间件支持版本
     - "3.9.1"
@@ -10,3 +10,6 @@ owner: harmonycloud # 供应商
 type: mq # 类型
 chartType: Kafka
 description: Kafka 消息队列 # 描述
+changes: |
+  1.13.0-1.1.0
+    2025.10.14: 修改双活模式命名
