@@ -1,0 +1,71 @@
+apiVersion: middleware.cn/v1
+kind: MiddlewareActionBaseline
+metadata:
+  name: pre-kafka-heimdallr-hdpool
+spec:
+  baselineType: "PreAction"
+  actionType: "hdpool"
+  necessary:
+    networkCardList: []
+    annotations: {}
+  steps:
+    - name: hdpool
+      type: "KubectlEdit" # KubectlGet、KubectlEdit、KubectlExec、Exec、HTTP
+      cue: |
+        output: {
+          spec: parameters.spec
+        }
+        parameters: {
+          spec: {
+            parameters: {
+              {{- if .Necessary.annotation }}
+                statefulsetComponent: {
+                  broker: {
+                    spec: {
+                      template: {
+                        metadata: {
+                          annotations: {{ toCue .Necessary.annotations }}
+                        }
+                      }
+                    }
+                  }
+                },
+                deploymentComponent: {
+                  manager: {
+                    spec: {
+                      template: {
+                        metadata: {
+                          annotations: {{ toCue .Necessary.annotations }}
+                        }
+                      }
+                    }
+                  },
+                  exporter: {
+                    spec: {
+                      template: {
+                        metadata: {
+                          annotations: {{ toCue .Necessary.annotations }}
+                        }
+                      }
+                    }
+                  },
+                  cruiseControl: {
+                    spec: {
+                      template: {
+                        metadata: {
+                          annotations: {{ toCue .Necessary.annotations }}
+                        }
+                      }
+                    }
+                  }
+                }
+              {{- end }}
+            }
+          }
+          resource: {
+            apiversion: "middleware.cn/v1"
+            kind: "Middleware"
+            name: "{{ .Globe.Name }}"
+            namespace: "{{ .Globe.Namespace }}"
+          }
+        }

@@ -29,6 +29,12 @@ spec:
       port: 2181
       path: hcactive
   preActions:
+    - name: pre-kafka-heimdallr-hdpool
+      parameters:
+        networkCardList: [ ]
+        annotations: { }
+      fixed: false
+      exposed: true
     - name: pre-kafka-alertrule-labels
       parameters:
         labels: {}
