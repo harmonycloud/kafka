@@ -1,0 +1,79 @@
+apiVersion: middleware.cn/v1
+kind: MiddlewareActionBaseline
+metadata:
+  name: pre-kafka-heimdallr-hdpool
+spec:
+  baselineType: "PreAction"
+  actionType: "hdpool"
+  necessary:
+    networkCardList: []
+    annotations: {}
+  steps:
+    - name: hdpool
+      type: "KubectlEdit" # KubectlGet、KubectlEdit、KubectlExec、Exec、HTTP
+      cue: |
+        output: {
+          spec: parameters.spec
+        }
+        parameters: {
+          spec: {
+            parameters: {
+              {{- if .Necessary.annotations }}
+                statefulsetComponent: {
+                  broker: {
+                    spec: {
+                      template: {
+                        metadata: {
+                          {{- with .Necessary.annotations }}
+                          annotations: {{ toCue . }}
+                          {{- end }}
+                        }
+                      }
+                    }
+                  }
+                },
+                deploymentComponent: {
+                  manager: {
+                    spec: {
+                      template: {
+                        metadata: {
+                          {{- with .Necessary.annotations }}
+                          annotations: {{ toCue . }}
+                          {{- end }}
+                        }
+                      }
+                    }
+                  },
+                  exporter: {
+                    spec: {
+                      template: {
+                        metadata: {
+                          {{- with .Necessary.annotations }}
+                          annotations: {{ toCue . }}
+                          {{- end }}
+                        }
+                      }
+                    }
+                  },
+                  cruiseControl: {
+                    spec: {
+                      template: {
+                        metadata: {
+                          {{- with .Necessary.annotations }}
+                          annotations: {{ toCue . }}
+                          {{- end }}
+                        }
+                      }
+                    }
+                  }
+                }
+              {{- end }}
+            }
+          }
+          resource: {
+            apiversion: "middleware.cn/v1"
+            kind: "Middleware"
+            name: "{{ .Globe.Name }}"
+            namespace: "{{ .Globe.Namespace }}"
+          }
+        }
