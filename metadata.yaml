@@ -6,7 +6,7 @@ app:
     - "3.1.0"
   # deprecatedVersion: # 过期版本
   #   - v1
-owner: harmonycloud # 供应商
+owner: HarmonyCloud # 供应商
 type: mq # 类型
 chartType: Kafka
 description: Kafka 消息队列 # 描述
