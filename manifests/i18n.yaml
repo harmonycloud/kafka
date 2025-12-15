@@ -1,0 +1,130 @@
+baselineName:
+  - name: "Cluster"
+    name-zh: "集群版"
+  - name: "Cluster A-A"
+    name-zh: "集群版-双活"
+
+
+  - name: "Standard"
+    name-zh: "标准版"
+  - name: "HighAvailability"
+    name-zh: "高可用版"
+description:
+  - name: "Kafka Message Queues"
+    name-zh: "Kafka 消息队列"
+
+  - name: "Cluster Mode Baseline, incorporating core functionality and essential dependencies, is tailored for rapid deployment and fundamental application scenarios. It delivers stable and reliable performance, and is designed for ease of extension and maintenance."
+    name-zh: "集群版基线,包含核心功能和必要依赖,适用于快速部署和基本应用场景,稳定可靠,易于扩展和维护."
+
+  - name: "High Availability/HA Baseline,incorporating core functionality and essential dependencies, is tailored for rapid deployment and fundamental application scenarios. It delivers stable and reliable performance, and is designed for ease of extension and maintenance."
+    name-zh: "高可用版基线,包含核心功能和必要依赖,适用于快速部署和基本应用场景,稳定可靠,易于扩展和维护."
+  - name: "Standard Baseline,incorporating core functionality and essential dependencies, is tailored for rapid deployment and fundamental application scenarios. It delivers stable and reliable performance, and is designed for ease of extension and maintenance."
+    name-zh: "标准版基线,包含核心功能和必要依赖,适用于快速部署和基本应用场景,稳定可靠,易于扩展和维护."
+
+
+
+  - name: "Please enter a custom quota, the unit is `Core`"
+    name-zh: "请输入自定义配额,单位为Core"
+  - name: "Please enter a custom quota, the unit is `Gi`"
+    name-zh: "请输入自定义配额,单位为Gi"
+
+  - name: "Nodes,It is recommended to have at least 3 to ensure high availability."
+    name-zh: "节点数量，建议至少3个以保证高可用"
+  - name: "Number of nodes, please enter an even number greater than or equal to 4"
+    name-zh: "节点数量，请输入4或4以上的偶数"
+
+  - name: "Please enter the storage size"
+    name-zh: "请输入存储大小"
+  - name: "Please select storage"
+    name-zh: "请选择存储"
+  - name: "Please enter a password consisting of English letters, numbers, or special characters /, ~, %, _, ."
+    name-zh: "请输入由英文字母、数字或特殊字符“/、~、%、_、.”组成的密码信息"
+
+  - name: "Please enter a valid port number"
+    name-zh: "请输入合法端口号"
+
+
+  - name: "The maximum number of threads for the broker to process messages, mainly handling network IO, reading and writing buffer data with basically no IO waiting. Configure the number of threads as the number of CPU cores plus 1"
+    name-zh: "broker处理消息的最大线程数  主要处理网络io，读写缓冲区数据，基本没有io等待，配置线程数量为cpu核数加1"
+  - name: "The number of threads for the broker to process disk IO, mainly performing disk IO operations. There may be some IO waiting during peak periods, so the configuration needs to be larger. Configure the number of threads as twice the number of CPU cores, with a maximum of three times"
+    name-zh: "broker处理磁盘IO的线程数 主要进行磁盘io操作，高峰期可能有些io等待，因此配置需要大些。配置线程数量为cpu核数2倍，最大不超过3倍"
+  - name: "Send buffer of the socket"
+    name-zh: "socket的发送缓冲区"
+  - name: "Receive buffer of the socket"
+    name-zh: "socket的接受缓冲区"
+  - name: "The maximum value of socket requests to prevent server OOM. socket.request.max.bytes is adjusted according to actual business, an int type value, do not exceed the int range"
+    name-zh: "socket请求的最大数值，防止serverOOM  socket.request.max.bytes 根据实际业务调整 int类型数值，不要超出int范围"
+  - name: "Log cleanup policy. Options are: delete and compact. It mainly deals with expired data or when log files reach the limit, and will be overwritten by the specified parameters when the topic is created"
+    name-zh: "日志清理策略 选择有：delete和compact 主要针对过期数据的处理，或是日志文件达到限制的额度，会被 topic创建时的指定参数覆盖"
+  - name: "The maximum time for data storage. Beyond this time, data will be processed according to the policy set by log.cleanup.policy"
+    name-zh: "数据存储的最大时间 超过这个时间 会根据log.cleanup.policy设置的策略处理数据"
+  - name: "Whether to enable log compression"
+    name-zh: "是否开启日志压缩"
+  - name: "The number of threads for log compression to run"
+    name-zh: "日志压缩运行的线程数"
+  - name: "The interval for checking and triggering log cleanup"
+    name-zh: "检查是触发日志清理的间隔"
+  - name: "Partitions of a topic are stored as a bunch of segment files. This controls the size of each segment and will be overwritten by the specified parameters when the topic is created"
+    name-zh: "topic的分区是以一堆segment文件存储的，这个控制每个segment的大小，会被topic创建时的指定参数覆盖"
+  - name: "Whether to automatically create topics"
+    name-zh: "是否自动创建topic"
+
+
+
+placeholder:
+  - name: "Please enter a custom quota, the unit is `Gi`"
+    name-zh: "请输入自定义配额,单位为Gi"
+  - name: "Please enter a custom quota, the unit is `Core`"
+    name-zh: "请输入自定义配额,单位为Core"
+  - name: "Please enter the storage size"
+    name-zh: "请输入存储大小"
+  - name: "Please select storage"
+    name-zh: "请选择存储"
+  - name: "Please enter the number of instances"
+    name-zh: "请输入实例数"
+  - name: "Enter your admin password"
+    name-zh: "输入管理员账户密码"
+  - name: "Please enter the number of instances"
+    name-zh: "请输入端口号，点击回车进行添加"
+
+label:
+  - name: "AdminPassword"
+    name-zh: "管理员账号密码"
+  - name: "Memory"
+    name-zh: "内存"
+  - name: "Replicas"
+    name-zh: "实例数"
+  - name: "Version"
+    name-zh: "版本"
+
+  - name: "StorageSize"
+    name-zh: "存储大小"
+
+  - name: "StorageClass"
+    name-zh: "存储类"
+  - name: "Turn off automatic switching?"
+    name-zh: "是否关闭自动切换"
+
+  - name: "Load Balancer Controller"
+    name-zh: "负载均衡控制器名称"
+  - name: "Load Balancer Address"
+    name-zh: "负载均衡地址"
+  - name: "Kafka Node Port"
+    name-zh: "Kafka节点端口"
+  - name: "Management Port"
+    name-zh: "管理页面端口"
+  - name: "protocol"
+    name-zh: "协议"
+
+
+actionAliasName:
+  - name: "Restart"
+    name-zh: "服务重启"
+  - name: "Disaster recovery middleware"
+    name-zh: "灾备服务"
+  - name: "Services Exposure-External Access"
+    name-zh: "服务暴露-集群外访问"
+  - name: "Services Exposure-Management"
+    name-zh: "服务暴露-管理页面"
+
+

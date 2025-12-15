@@ -11,7 +11,7 @@ values:
           - name: range
             value: [1-100]
           - name: describe
-            value: "broker处理消息的最大线程数  主要处理网络io，读写缓冲区数据，基本没有io等待，配置线程数量为cpu核数加1"
+            value: "The maximum number of threads for the broker to process messages, mainly handling network IO, reading and writing buffer data with basically no IO waiting. Configure the number of threads as the number of CPU cores plus 1"
       - numIOThreads:
           - name: default
             value: 8
@@ -20,7 +20,7 @@ values:
           - name: range
             value: [1-100]
           - name: describe
-            value: "broker处理磁盘IO的线程数 主要进行磁盘io操作，高峰期可能有些io等待，因此配置需要大些。配置线程数量为cpu核数2倍，最大不超过3倍"
+            value: "The number of threads for the broker to process disk IO, mainly performing disk IO operations. There may be some IO waiting during peak periods, so the configuration needs to be larger. Configure the number of threads as twice the number of CPU cores, with a maximum of three times"
       - socketSendBufferBytes:
           - name: default
             value: 102400
@@ -29,7 +29,7 @@ values:
           - name: range
             value: [1-99999999999999]
           - name: describe
-            value: "socket的发送缓冲区"
+            value: "end buffer of the socket"
       - socketReceiveBufferBytes:
           - name: default
             value: 102400
@@ -38,7 +38,7 @@ values:
           - name: range
             value: [1-99999999999999]
           - name: describe
-            value: "socket的接受缓冲区"
+            value: "Receive buffer of the socket"
       - socketRequestMaxBytes:
           - name: default
             value: 104857600
@@ -47,7 +47,7 @@ values:
           - name: range
             value: [1-99999999999999]
           - name: describe
-            value: "socket请求的最大数值，防止serverOOM  socket.request.max.bytes 根据实际业务调整 int类型数值，不要超出int范围"
+            value: "The maximum value of socket requests to prevent server OOM. socket.request.max.bytes is adjusted according to actual business, an int type value, do not exceed the int range"
       - logCleanupPolicy:
           - name: default
             value: delete
@@ -56,7 +56,7 @@ values:
           - name: range
             value: [delete|compact]
           - name: describe
-            value: "日志清理策略 选择有：delete和compact 主要针对过期数据的处理，或是日志文件达到限制的额度，会被 topic创建时的指定参数覆盖"
+            value: "Log cleanup policy. Options are: delete and compact. It mainly deals with expired data or when log files reach the limit, and will be overwritten by the specified parameters when the topic is created"
       - logRetentionHours:
           - name: default
             value: 72
@@ -65,7 +65,7 @@ values:
           - name: range
             value: [1-999999]
           - name: describe
-            value: "数据存储的最大时间 超过这个时间 会根据log.cleanup.policy设置的策略处理数据"
+            value: "The maximum time for data storage. Beyond this time, data will be processed according to the policy set by log.cleanup.policy"
       - logCleanerEnable:
           - name: default
             value: true
@@ -74,7 +74,7 @@ values:
           - name: range
             value: [true|false]
           - name: describe
-            value: "是否开启日志压缩"
+            value: "Whether to enable log compression"
       - logCleanerThreads:
           - name: default
             value: 1
@@ -83,7 +83,7 @@ values:
           - name: range
             value: [1-9999]
           - name: describe
-            value: "日志压缩运行的线程数"
+            value: "The number of threads for log compression to run"
       - logCleanerBackoffMs:
           - name: default
             value: 15000
@@ -92,7 +92,7 @@ values:
           - name: range
             value: [1-99999999]
           - name: describe
-            value: "检查是触发日志清理的间隔"
+            value: "The interval for checking and triggering log cleanup"
       - logSegmentBytes:
           - name: default
             value: 104857600
@@ -101,7 +101,7 @@ values:
           - name: range
             value: [1-9999999999999]
           - name: describe
-            value: "topic的分区是以一堆segment文件存储的，这个控制每个segment的大小，会被topic创建时的指定参数覆盖"
+            value: "Partitions of a topic are stored as a bunch of segment files. This controls the size of each segment and will be overwritten by the specified parameters when the topic is created"
       - autoCreateTopicEnable:
           - name: default
             value: true
@@ -110,4 +110,4 @@ values:
           - name: range
             value: [true|false]
           - name: describe
-            value: "是否自动创建topic"
+            value: "Whether to automatically create topics"

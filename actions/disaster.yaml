@@ -3,7 +3,7 @@ kind: MiddlewareActionBaseline
 metadata:
   name: kafka-disaster
   annotations:
-    alias: "灾备服务"
+    alias: "Disaster recovery middleware"
 spec:
   baselineType: "NormalAction"
   actionType: "gossipDisaster"
