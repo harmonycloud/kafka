@@ -1,7 +1,7 @@
 apiVersion: middleware.cn/v1
 kind: MiddlewareOperatorBaseline
 metadata:
-  name: postgresql-operator-highly-available
+  name: kafka-operator-highly-available
   annotations:
     baselineName: "HighAvailability"
     description: "High Availability/HA Baseline,incorporating core functionality and essential dependencies, is tailored for rapid deployment and fundamental application scenarios. It delivers stable and reliable performance, and is designed for ease of extension and maintenance."
