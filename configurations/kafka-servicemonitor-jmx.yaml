@@ -4,6 +4,7 @@ metadata:
   name: kafka-servicemonitor-jmx
 spec:
   template: |
+    {{- if  .Capabilities.APIVersions.Has "monitoring.coreos.com/v1" }}
     apiVersion: monitoring.coreos.com/v1
     kind: ServiceMonitor
     metadata:
@@ -26,3 +27,4 @@ spec:
       selector:
         matchLabels:
           app: {{ .Globe.Name }}-svc
+    {{- end }}
