@@ -108,7 +108,7 @@ spec:
                 - name: KafkaVersion
                   value: "kafka_2.13-{{ .Necessary.version }}"
                 - name: EnableCruiseControl
-                  value: '{{ if contains "3.9" .Necessary.version }}false{{ else }}true{{ end }} | quote'
+                  value: '"{{ if contains "3.9" .Necessary.version }}false{{ else }}true{{ end }}"'
                 - name: EnableExternal
                   value: "false"
                 - name: ExternalAddress
