@@ -7,10 +7,10 @@ spec:
     apiVersion: v1
     data:
       kafka_client_jaas.conf: |-
-        KafkaClient {
-        org.apache.kafka.common.security.plain.PlainLoginModule required
-        username="admin"
-        password="Hc@Cloud01";
+        Client {
+        org.apache.zookeeper.server.auth.DigestLoginModule required
+        username="{{ .Values.zookeeper.acl.user }}"
+        password="{{ .Values.zookeeper.acl.password }}";
         };
     kind: ConfigMap
     metadata:

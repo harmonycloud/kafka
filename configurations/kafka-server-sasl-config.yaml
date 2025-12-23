@@ -12,6 +12,7 @@ spec:
         org.apache.kafka.common.security.plain.PlainLoginModule required
         username="{{ .Values.sasl.brokerAccount.user }}"
         password="{{ .Values.sasl.brokerAccount.password }}"
+        user_{{ .Values.sasl.brokerAccount.user }}="{{ .Values.sasl.brokerAccount.password }}"
         user_mirrormaker="Hc@Cloud01"
         user_harmonycloud_kafka_monitor="Hc@Cloud01"
         user_{{ .Values.sasl.clientAccount.user }}={{ .Values.sasl.clientAccount.password | quote }};

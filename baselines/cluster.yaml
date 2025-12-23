@@ -54,6 +54,10 @@ spec:
       parameters:
         tolerations: [ ]
       exposed: true
+    - name: pre-kafka-sasl
+      parameters:
+        mechanisms: "SCRAM-SHA-256"
+      exposed: false
     # - name: pre-kafka-manager-affinity
     #   parameters:
     #     nodeAffinity: { }
@@ -246,6 +250,7 @@ spec:
       user: admin
       pwd: "Hc@Cloud01"
     zookeeperSvc: '"{{ .Necessary.zookeeper.address }}:{{ .Necessary.zookeeper.port }}{{ if hasKey .Necessary.zookeeper "path" }}{{ .Necessary.zookeeper.path }}{{ end }}"'
+    zookeeperAuthEnable: true
     limits:
       cpu: '"{{ .Necessary.resource.kafka.limits.cpu }}"'
       memory: '"{{ .Necessary.resource.kafka.limits.memory }}"'
@@ -288,7 +293,11 @@ spec:
     - name: kafka-cruise-control-log-config
       values: {}
     - name: kafka-client-sasl-config
-      values: { }
+      values:
+        zookeeper:
+          acl:
+            user: super
+            password: Hc@Cloud01
     - name: kafka-serviceaccount
       values:
         activeActive:
