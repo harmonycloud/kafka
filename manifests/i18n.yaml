@@ -118,7 +118,7 @@ label:
 
 
 actionAliasName:
-  - name: "Restart"
+  - name: "Middleware Restart"
     name-zh: "服务重启"
   - name: "Disaster recovery middleware"
     name-zh: "灾备服务"
