@@ -116,8 +116,8 @@ spec:
                   value: '"{{ if contains "3.9" .Necessary.version }}false{{ else }}true{{ end }}"'
                 - name: EnableExternal
                   value: "false"
-                - name: ExternalAddress
-                  value: "10.10.101.178:32010,10.10.101.178:32011,10.10.101.178:32012"
+#                - name: ExternalAddress
+#                  value: "10.10.101.178:32010,10.10.101.178:32011,10.10.101.178:32012"
                 - name: EnableSASL
                   value: "true"
                 - name: Mechanisms
@@ -129,7 +129,7 @@ spec:
                 - name: Zookeeper
                   value: '"{{ .Necessary.zookeeper.address }}:{{ .Necessary.zookeeper.port }}{{ if hasKey .Necessary.zookeeper "path" }}{{ .Necessary.zookeeper.path }}{{ end }}"'
                 imagePullPolicy: IfNotPresent
-                image: "{{ .Necessary.repository }}/kafka-init:v1.2.0"
+                image: "{{ .Necessary.repository }}/kafka-init:c5bb3"
                 name: init
                 resources:
                   limits:
@@ -184,7 +184,7 @@ spec:
       value: Asia/Shanghai
     imagePolicy: IfNotPresent
     brokerImage: '{{ .Necessary.repository }}/kafka:{{ if contains "3.1" .Necessary.version }}v3.1-3{{ else }}3.9.1{{ end }}'
-    initImage: "{{ .Necessary.repository }}/kafka-init:v1.2.0"
+    initImage: "{{ .Necessary.repository }}/kafka-init:c5bb3"
     brokerCmNm: "{{ .Globe.Name }}-kafka-config"
     brokerLogCmNm: "{{ .Globe.Name }}-kafka-log4j"
     cruiseControl:
@@ -240,7 +240,8 @@ spec:
     externalEnable: false
     useNodePort: true
     nodePort: 32010
-    externalIPAddress: "10.10.101.178:32010,10.10.101.178:32011,10.10.101.178:32012"
+    multiAddresses: false
+#    externalIPAddress: "10.10.101.178:32010,10.10.101.178:32011,10.10.101.178:32012"
     kafkaManagerEnable: true
     managerImage: "{{ .Necessary.repository }}/kafka-manager:1.1.0"
     managerReplicas: 1
@@ -314,6 +315,8 @@ spec:
     - name: kafka-config
       values:
         replicas: "{{ .Parameters.replicas }}"
+        external:
+          multiAddresses: false
         activeActive:
           enable: '{{ if hasKey .Parameters.statefulsetComponent.broker.spec.template.spec "serviceAccountName" }}"true"{{ end }}'
         args:

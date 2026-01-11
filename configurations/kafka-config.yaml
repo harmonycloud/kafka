@@ -25,7 +25,9 @@ spec:
         {{- end }}
         
         inter.broker.listener.name={inter.listener}
+        {{- if not .Values.external.multiAddresses }}
         listener.security.protocol.map=INSIDE:PLAINTEXT,OUTSIDE:PLAINTEXT,SASL_INSIDE:SASL_PLAINTEXT,SASL_OUTSIDE:SASL_PLAINTEXT
+        {{- end }}
         listeners={listeners}
         advertised.listeners={advertised.listeners}
         
