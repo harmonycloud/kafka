@@ -35,7 +35,7 @@ spec:
         networkCardList: [ ]
         annotations: { }
       fixed: false
-      exposed: true
+      exposed: false
     - name: pre-kafka-alertrule-labels
       parameters:
         labels: {}
