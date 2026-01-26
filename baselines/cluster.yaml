@@ -23,7 +23,7 @@ spec:
           memory: '{"type":"string","label":"Memory","required":true,"description":"Please enter a custom quota, the unit is `Gi`","placeholder":"Please enter a custom quota, the unit is `Gi`","default":"4"}'
         replicas: '{"type":"int","label":"Replicas","required":true,"description":"Nodes,It is recommended to have at least 3 to ensure high availability.","default":3,"pattern":"^[3-9]$","placeholder":"Please enter the number of instances"}'
         volume:
-          size: '{"type":"int","label":"StorageSize","required":true,"description":"Please enter the storage size","pattern":"^(?!0$)(?!0\\d)\\d+(\\.\\d)?$","placeholder":"Please enter the storage size"}'
+          size: '{"type":"int","label":"StorageSize","required":true,"pattern":"^(?!0$)(?!0\\d)\\d+(\\.\\d)?$","placeholder":"Please enter the storage size"}'
           storageClass: '{"type":"storageClass","label":"StorageClass","required":true,"description":"Please select storage","placeholder":"Please select storage"}'
     zookeeper:
       address: 10.103.25.184
