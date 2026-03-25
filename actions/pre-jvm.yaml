@@ -1,0 +1,70 @@
+apiVersion: middleware.cn/v1
+kind: MiddlewareActionBaseline
+metadata:
+  name: pre-kafka-jvm
+spec:
+  baselineType: "PreAction"
+  actionType: "pre-logging"
+  necessary:
+    resources:
+      requests:
+        cpu: ""
+        memory: ""
+    args: {}
+    jvm: {}
+    cruiseControl:
+      resources:
+        requests:
+          cpu: "500m"
+          memory: 1Gi
+  steps:
+    - name: jvm
+      type: "KubectlEdit" # KubectlGet、KubectlEdit、KubectlExec、Exec、HTTP
+      cue: |
+        output: {
+          spec: parameters.spec
+        }
+        parameters: {
+          spec: {
+            parameters: {
+              {{- if .Necessary.args.jvm }}
+              jvm: {{ .Necessary.args.jvm }}
+              {{ else if .Necessary.jvm.memory }}
+              jvm: {{ .Necessary.jvm.memory }}
+              {{ else }}
+              {{- $memRequest := regexFind "[0-9]*" .Necessary.resources.requests.memory }}
+              {{- if contains "G" .Necessary.resources.requests.memory }}
+              {{- if eq $memRequest "1" }}
+              jvm: 512M
+              {{ else }}
+              jvm: {{ div $memRequest 2 }}G
+              {{- end }}
+              {{- else }}
+              jvm: {{ div $memRequest 2 }}M
+              {{- end }}
+              {{- end }}
+              cruiseControl: {
+                {{- if .Necessary.cruiseControl.jvm }}
+                jvm: {{ .Necessary.cruiseControl.jvm }}
+                {{- else }}
+                {{- $ccMemRequest := regexFind "[0-9]*" .Necessary.cruiseControl.resources.requests.memory }}
+                {{- if contains "G" .Necessary.cruiseControl.resources.requests.memory }}
+                {{- if eq $ccMemRequest "1" }}
+                jvm: 512M
+                {{- else }}
+                jvm: {{ div $ccMemRequest 2 }}G
+                {{- end }}
+                {{- else }}
+                jvm: {{ div $ccMemRequest 2 }}M
+                {{- end }}
+                {{- end }}              
+              }
+            }
+          }
+          resource: {
+            apiversion: "middleware.cn/v1"
+            kind: "Middleware"
+            name: "{{ .Globe.Name }}"
+            namespace: "{{ .Globe.Namespace }}"
+          }
+        }
