@@ -28,34 +28,34 @@ spec:
           spec: {
             parameters: {
               {{- if .Necessary.args.jvm }}
-              jvm: {{ .Necessary.args.jvm }}
+              jvm: "{{ .Necessary.args.jvm }}"
               {{ else if .Necessary.jvm.memory }}
-              jvm: {{ .Necessary.jvm.memory }}
+              jvm: "{{ .Necessary.jvm.memory }}"
               {{ else }}
               {{- $memRequest := regexFind "[0-9]*" .Necessary.resources.requests.memory }}
               {{- if contains "G" .Necessary.resources.requests.memory }}
               {{- if eq $memRequest "1" }}
-              jvm: 512M
+              jvm: "512M"
               {{ else }}
-              jvm: {{ div $memRequest 2 }}G
+              jvm: "{{ div $memRequest 2 }}G"
               {{- end }}
               {{- else }}
-              jvm: {{ div $memRequest 2 }}M
+              jvm: "{{ div $memRequest 2 }}M"
               {{- end }}
               {{- end }}
               cruiseControl: {
                 {{- if .Necessary.cruiseControl.jvm }}
-                jvm: {{ .Necessary.cruiseControl.jvm }}
+                jvm: "{{ .Necessary.cruiseControl.jvm }}"
                 {{- else }}
                 {{- $ccMemRequest := regexFind "[0-9]*" .Necessary.cruiseControl.resources.requests.memory }}
                 {{- if contains "G" .Necessary.cruiseControl.resources.requests.memory }}
                 {{- if eq $ccMemRequest "1" }}
-                jvm: 512M
+                jvm: "512M"
                 {{- else }}
-                jvm: {{ div $ccMemRequest 2 }}G
+                jvm: "{{ div $ccMemRequest 2 }}G"
                 {{- end }}
                 {{- else }}
-                jvm: {{ div $ccMemRequest 2 }}M
+                jvm: "{{ div $ccMemRequest 2 }}M"
                 {{- end }}
                 {{- end }}              
               }
