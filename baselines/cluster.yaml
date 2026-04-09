@@ -242,7 +242,7 @@ spec:
       user: admin
       pwd: "Hc@Cloud01"
     zookeeperSvc: '"{{ .Necessary.zookeeper.address }}:{{ .Necessary.zookeeper.port }}{{ if hasKey .Necessary.zookeeper "path" }}{{ .Necessary.zookeeper.path }}{{ end }}"'
-    zookeeperAuthEnable: false
+    zookeeperAuthEnable: true
     limits:
       cpu: '"{{ .Necessary.resource.kafka.limits.cpu }}"'
       memory: '"{{ .Necessary.resource.kafka.limits.memory }}"'
@@ -332,6 +332,8 @@ spec:
           address: '"{{ .Necessary.zookeeper.address }}"'
           port: "{{ .Necessary.zookeeper.port }}"
           path: "{{ .Necessary.zookeeper.path }}"
+          acl:
+            enable: "{{ .Parameters.zookeeperAuthEnable }}"
     - name: kafka-log4j
       values:
         args:

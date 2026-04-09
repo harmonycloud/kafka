@@ -112,7 +112,9 @@ spec:
         
         zookeeper.connect={{ .Values.zookeeper.address }}:{{ .Values.zookeeper.port }}{{ .Values.zookeeper.path }}
         zookeeper.connection.timeout.ms=18000
-        zookeeper.set.acl=false
+        {{- if eq .Values.zookeeper.acl.enable true }}
+        zookeeper.set.acl=true
+        {{- end }}
         group.initial.rebalance.delay.ms=0
         {{- range $k, $v := .Values.additionArgs }}
         {{$k}}={{$v}}
