@@ -28,8 +28,8 @@ description:
   - name: "Please enter a custom quota, the unit is `Gi`"
     name-zh: "请输入自定义配额,单位为Gi"
 
-  - name: "Nodes,It is recommended to have at least 3 to ensure high availability."
-    name-zh: "节点数量，建议至少3个以保证高可用"
+  - name: "Please enter an odd number of instances greater than or equal to 3 (e.g., 3, 5, or 7)."
+    name-zh: "请输入大于等于 3 的奇数（如 3、5、7 个）的实例数"
   - name: "Number of nodes, please enter an even number greater than or equal to 4"
     name-zh: "节点数量，请输入4或4以上的偶数"
 
@@ -80,8 +80,8 @@ placeholder:
     name-zh: "请输入存储大小"
   - name: "Please select storage"
     name-zh: "请选择存储"
-  - name: "Please enter the number of instances"
-    name-zh: "请输入实例数"
+  - name: "Please enter an odd number of instances greater than or equal to 3 (e.g., 3, 5, or 7)."
+    name-zh: "请输入大于等于 3 的奇数（如 3、5、7 个）的实例数"
   - name: "Enter your admin password"
     name-zh: "请输入管理员账户密码"
   - name: "Please enter the port number and press Enter to add it."
