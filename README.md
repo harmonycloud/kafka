@@ -1,160 +1,173 @@
-# Kafka
+# Apache Kafka
 
-## 描述
+Distributed streaming platform for high-throughput, low-latency data pipelines on Kubernetes.
 
-Apache Kafka 是一个分布式流处理平台，专为高吞吐量、低延迟的数据流处理而设计。本基线基于 Kafka 3.9.1 构建，提供了企业级的功能和性能优化，包括集群管理、监控告警、高可用性、安全认证等特性。支持与 ZooKeeper 集成，提供可靠的消息传递和流处理能力。
+## Overview
 
-## 功能
+Apache Kafka is a distributed streaming platform designed for high-throughput, low-latency data stream processing. This package provides an enterprise-grade Kafka deployment on Kubernetes with cluster management, monitoring, high availability, security authentication, and integration with ZooKeeper for reliable message delivery and stream processing.
 
-### 核心功能
-- **消息队列**: 高吞吐量的分布式消息传递系统
-- **流处理**: 实时数据流处理和转换
-- **事件驱动**: 支持事件驱动架构和微服务通信
-- **数据集成**: 作为数据管道连接不同系统
-- **日志聚合**: 集中式日志收集和处理
+## Features
 
-### 企业级特性
-- **集群管理**: 支持多节点 Kafka 集群部署
-- **自动故障转移**: 节点故障时自动重新分配分区
-- **数据持久化**: 消息持久化存储，支持数据恢复
-- **监控告警**: 集成 Prometheus 监控和告警规则
-- **安全认证**: 支持 SASL/SCRAM-SHA-256 认证机制
-- **日志管理**: 支持结构化日志输出和日志收集
+### Core Capabilities
+- **Message queuing**: High-throughput distributed messaging system
+- **Stream processing**: Real-time data stream processing and transformation
+- **Event-driven architecture**: Supports event-driven patterns and microservice communication
+- **Data integration**: Acts as a data pipeline connecting heterogeneous systems
+- **Log aggregation**: Centralized log collection and processing
 
-### 运维功能
-- **资源管理**: 支持 CPU 和内存资源限制
-- **节点亲和性**: 支持 Pod 反亲和性和节点亲和性配置
-- **容忍度配置**: 支持污点容忍度设置
-- **健康检查**: 内置健康检查和就绪探针
-- **指标导出**: 提供 Kafka 指标导出器
-- **管理界面**: 集成 Kafka Manager 管理工具
-- **Cruise Control**: 支持集群自动平衡和优化
+### Enterprise Features
+- **Cluster management**: Multi-node Kafka cluster deployment
+- **Automatic failover**: Automatic partition reassignment on node failure
+- **Durable storage**: Persistent message storage with data recovery support
+- **Monitoring and alerting**: Integrated Prometheus metrics and alert rules
+- **Security authentication**: SASL/SCRAM-SHA-256 authentication support
+- **Log management**: Structured log output and log collection
 
-### 高级功能
-- **外部访问**: 支持 NodePort 和外部 IP 访问
-- **灾难恢复**: 支持跨集群数据复制
-- **性能调优**: 内置性能优化配置
-- **扩展性**: 支持水平扩展和动态扩容
+### Operations Features
+- **Resource management**: CPU and memory resource limits
+- **Node affinity**: Pod anti-affinity and node affinity configuration
+- **Tolerations**: Taint toleration settings
+- **Health checks**: Built-in liveness and readiness probes
+- **Metrics export**: Kafka metrics exporter for Prometheus
+- **Management UI**: Integrated Kafka Manager administration tool
+- **Cruise Control**: Automatic cluster rebalancing and optimization
 
-## 支持版本
+### Advanced Features
+- **External access**: NodePort and external IP access support
+- **Disaster recovery**: Cross-cluster data replication
+- **Performance tuning**: Built-in performance optimization configuration
+- **Scalability**: Horizontal scaling and dynamic expansion
 
-### 中间件版本
-- **Kafka 3.9.1**: 最新稳定版本，包含最新特性和性能优化
-- **Kafka 3.1.0**: 稳定版本
+## Supported Versions
 
-### 基线版本
-- **Operator 版本**: v1.12.0
+### Kafka Releases
+- **3.9.1** (latest)
+- **3.1.0**
 
-### 相关组件版本
+### Component Releases
+- **Kafka Operator**: v1.12.0
 - **Kafka Manager**: 1.1.0
 - **Cruise Control**: 2.5.108
 - **Kafka Exporter**: v1.3.1
 
-## 架构
+## Architecture
 
-### 部署模式
+### Deployment Modes
 
-#### 标准版 (operator-standard)
-- **副本数**: 1
-- **适用场景**: 开发测试环境、快速部署
-- **特点**: 资源占用少，部署简单
+#### 1. Standard (operator-standard)
+- **Use cases**: Development, testing, and quick deployment
+- **Replicas**: 1
+- **Traits**: Minimal resource footprint, simple deployment
 
-#### 高可用版 (operator-highly-available)
-- **副本数**: 3
-- **适用场景**: 生产环境
-- **特点**: 高可用性，故障自动转移
+#### 2. Highly Available (operator-highly-available)
+- **Use cases**: Production workloads
+- **Replicas**: 3
+- **Traits**: High availability with automatic failover
 
-#### 集群版 (cluster)
-- **副本数**: 可配置（默认3个）
-- **适用场景**: 生产环境
-- **特点**: 完整集群功能，支持高并发
+#### 3. Cluster (cluster)
+- **Use cases**: Production environments with high concurrency
+- **Replicas**: Configurable (default 3)
+- **Traits**: Full cluster capabilities, supports high-throughput workloads
 
-### 组件架构
+### Technical Architecture
 
 ```
-┌─────────────────────────────────────────────────────────────┐
-│                    Kafka 集群架构                            │
-├─────────────────────────────────────────────────────────────┤
-│  ┌─────────────┐  ┌─────────────┐  ┌─────────────┐         │
-│  │   Broker 0  │  │   Broker 1  │  │   Broker 2  │         │
-│  │             │  │             │  │             │         │
-│  │  ┌───────┐  │  │  ┌───────┐  │  │  ┌───────┐  │         │
-│  │  │Topic A│  │  │  │Topic B│  │  │  │Topic C│  │         │
-│  │  │Part 0 │  │  │  │Part 1 │  │  │  │Part 2 │  │         │
-│  │  └───────┘  │  │  └───────┘  │  │  └───────┘  │         │
-│  └─────────────┘  └─────────────┘  └─────────────┘         │
-│         │                │                │                │
-│         └────────────────┼────────────────┘                │
-│                          │                                 │
-│  ┌─────────────────────────────────────────────────────────┤
-│  │              Kafka Operator                             │
-│  │  ┌─────────────┐  ┌─────────────┐  ┌─────────────┐     │
-│  │  │   Manager   │  │   Exporter  │  │Cruise Control│     │
-│  │  │             │  │             │  │             │     │
-│  │  └─────────────┘  └─────────────┘  └─────────────┘     │
-│  └─────────────────────────────────────────────────────────┤
-│                                                             │
-│  ┌─────────────────────────────────────────────────────────┤
-│  │              ZooKeeper 集群                             │
-│  │  ┌─────────────┐  ┌─────────────┐  ┌─────────────┐     │
-│  │  │   ZK Node   │  │   ZK Node   │  │   ZK Node   │     │
-│  │  │             │  │             │  │             │     │
-│  │  └─────────────┘  └─────────────┘  └─────────────┘     │
-│  └─────────────────────────────────────────────────────────┤
-│                                                             │
-│  ┌─────────────────────────────────────────────────────────┤
-│  │              Kubernetes 资源                            │
-│  │  • StatefulSet (Kafka Broker 实例)                     │
-│  │  • Service (服务发现)                                  │
-│  │  • PersistentVolumeClaim (数据持久化)                  │
-│  │  • ConfigMap (配置管理)                                │
-│  │  • Secret (认证信息)                                   │
-│  └─────────────────────────────────────────────────────────┘
-└─────────────────────────────────────────────────────────────┘
++---------------------------------------------------------+
+|                    Kafka Cluster                        |
++---------------------------------------------------------+
+|  +-----------+  +-----------+  +-----------+            |
+|  |  Broker 0 |  |  Broker 1 |  |  Broker 2 |            |
+|  | +-------+ |  | +-------+ |  | +-------+ |            |
+|  | |Topic A| |  | |Topic B| |  | |Topic C| |            |
+|  | |Part 0 | |  | |Part 1 | |  | |Part 2 | |            |
+|  | +-------+ |  | +-------+ |  | +-------+ |            |
+|  +-----------+  +-----------+  +-----------+            |
++---------------------------------------------------------+
+|                   Kafka Operator                        |
+|  +-----------+  +-----------+  +-------------+          |
+|  |  Manager  |  | Exporter  |  |Cruise Control|          |
+|  +-----------+  +-----------+  +-------------+          |
++---------------------------------------------------------+
+|                  ZooKeeper Cluster                      |
+|  +-----------+  +-----------+  +-----------+            |
+|  |  ZK Node  |  |  ZK Node  |  |  ZK Node  |            |
+|  +-----------+  +-----------+  +-----------+            |
++---------------------------------------------------------+
+|                 Kubernetes Resources                    |
+|  * StatefulSet (Kafka Broker instances)                 |
+|  * Service (service discovery)                          |
+|  * PersistentVolumeClaim (data persistence)             |
+|  * ConfigMap (configuration management)                 |
+|  * Secret (authentication credentials)                  |
++---------------------------------------------------------+
 ```
 
-### 资源需求
+### Component Overview
 
-#### Operator 资源
-- **CPU 限制**: 200m
-- **内存限制**: 512Mi
-- **CPU 请求**: 100m
-- **内存请求**: 256Mi
+- **Kafka Broker**: Core message broker engine
+- **Kafka Operator**: Cluster lifecycle management controller
+- **Kafka Manager**: Web-based cluster administration tool
+- **Cruise Control**: Automatic cluster rebalancing and optimization
+- **Kafka Exporter**: Prometheus metrics collector
+- **ZooKeeper**: Distributed coordination service (external dependency)
 
-#### Broker 资源（默认）
-- **CPU 限制**: 1 Core
-- **内存限制**: 4Gi
-- **CPU 请求**: 1 Core
-- **内存请求**: 4Gi
+### Resource Requirements
 
-#### 管理组件资源
-- **Manager CPU**: 500m
-- **Manager 内存**: 512Mi
-- **Exporter CPU**: 200m
-- **Exporter 内存**: 512Mi
-- **Cruise Control CPU**: 500m
-- **Cruise Control 内存**: 1Gi
+#### Operator
+- **CPU limit**: 200m / **CPU request**: 100m
+- **Memory limit**: 512Mi / **Memory request**: 256Mi
 
-## 使用建议
+#### Broker (default)
+- **CPU limit**: 1 core / **CPU request**: 1 core
+- **Memory limit**: 4Gi / **Memory request**: 4Gi
 
-### 环境选择
+#### Management Components
+- **Manager**: CPU 500m, memory 512Mi
+- **Exporter**: CPU 200m, memory 512Mi
+- **Cruise Control**: CPU 500m, memory 1Gi
 
-#### 开发测试环境
-- 使用 **标准版** 基线
-- 单节点部署，资源占用少
-- 适合功能验证和开发测试
+## Prerequisites
 
-#### 生产环境
-- 使用 **高可用版** 或 **集群版** 基线
-- 至少 3 节点集群部署
-- 配置 Pod 反亲和性确保节点分散
-- 启用监控告警
+- Kubernetes 1.26+
+- [OpenSaola Operator](https://github.com/harmonycloud/opensaola) deployed
+- [saola-cli](https://github.com/harmonycloud/saola-cli) installed
+- A running ZooKeeper cluster
 
-### 配置建议
+## Quick Start
 
-#### 资源规划
+```bash
+# Publish the package
+saola publish kafka/
+
+# Install the operator
+saola operator create kafka-operator --type Kafka --version 3.9.1
+
+# Create an instance
+saola middleware create my-kafka --type Kafka --version 3.9.1
+
+# Check status
+saola middleware get my-kafka
+```
+
+## Available Actions
+
+| Action | Description |
+|--------|-------------|
+| restart | Restart the middleware instance |
+| scale | Scale the number of broker replicas |
+| datasecurity | Manage data security settings |
+| disaster | Manage disaster recovery configuration |
+| cluster-expose-external | Expose the cluster for external access |
+| cluster-expose-manager | Expose the Kafka Manager UI |
+
+## Configuration
+
+Key parameters can be customized via the baseline configuration. See `manifests/*parameters.yaml` for the full parameter reference.
+
+### Resource Planning
+
 ```yaml
-# 生产环境推荐配置
+# Recommended production settings
 resources:
   kafka:
     limits:
@@ -169,125 +182,70 @@ resources:
       storageClass: "fast-ssd"
 ```
 
-#### 存储配置
-- 使用 SSD 存储提升性能
-- 配置适当的存储类
-- 考虑数据增长预留空间
-- 建议每个 Broker 至少 100GB 存储
+### Key Monitoring Metrics
 
-#### 网络配置
-- 配置服务发现
-- 设置适当的网络策略
-- 考虑跨可用区部署
-- 配置外部访问（如需要）
+- **Cluster health**: `kafka_brokers`
+- **Consumer lag**: `kafka_consumergroup_lag`
+- **Partition status**: `kafka_controller_kafkacontroller_offlinepartitionscount`
+- **Resource usage**: CPU, memory, and disk utilization
 
-### 监控告警
+## Usage Guidance
 
-#### 关键指标
-- **集群健康状态**: `kafka_brokers`
-- **消息积压**: `kafka_consumergroup_lag`
-- **分区状态**: `kafka_controller_kafkacontroller_offlinepartitionscount`
-- **资源使用**: CPU、内存、磁盘使用率
+### Environment Selection
 
-#### 告警规则
-- Broker 不健康告警 (Warning)
-- 消息积压告警 (Warning)
-- 分区离线告警 (Warning)
-- 磁盘使用率告警 (Critical)
-- CPU 使用率告警 (Critical)
-- 内存使用率告警 (Critical)
+#### Development and Test
+- Use the **Standard** baseline
+- Single-node deployment with minimal resources
+- Suitable for functional verification and development
 
-### 安全配置
+#### Production
+- Use the **Highly Available** or **Cluster** baseline
+- At least 3-node cluster deployment
+- Configure Pod anti-affinity to spread nodes across hosts
+- Enable monitoring and alerting
 
-#### 认证配置
-- 启用 SASL/SCRAM-SHA-256 认证
-- 使用强密码策略
-- 定期轮换密码
-- 配置最小权限原则
+### Best Practices
 
-#### 网络安全
-- 配置网络隔离
-- 使用 TLS 加密（如需要）
-- 限制网络访问
-- 监控异常访问
+#### Security
+- Enable SASL/SCRAM-SHA-256 authentication
+- Enforce strong password policies
+- Rotate credentials periodically
+- Apply least-privilege access controls
 
-### 性能优化
+#### Performance Tuning
+- Set partition counts based on consumer parallelism
+- Configure appropriate replication factors
+- Tune JVM heap and GC parameters
+- Monitor partition distribution to avoid hot spots
 
-#### 分区配置
-- 合理设置分区数量
-- 考虑消费者并发度
-- 避免热点分区
-- 监控分区分布
+#### Operations
+- Use Kafka Manager for cluster administration
+- Enable Cruise Control for automatic rebalancing
+- Routinely check cluster health and performance metrics
+- Define log retention policies and clean up expired data
 
-#### 副本配置
-- 设置合适的副本因子
-- 配置最小同步副本数
-- 平衡可用性和性能
-- 监控副本同步状态
+### Important Notes
 
-#### JVM 调优
-- 合理配置堆内存
-- 调整 GC 参数
-- 监控 GC 性能
-- 避免内存溢出
+1. **ZooKeeper dependency**: Ensure the ZooKeeper cluster is running stably
+2. **Network latency**: Consider the impact of network latency on performance
+3. **Data consistency**: Configure the ACK level appropriately
+4. **Version compatibility**: Ensure client versions are compatible with the Kafka broker version
+5. **Resource planning**: Size resources according to actual traffic volume
+6. **Backup strategy**: Define a data backup and recovery plan
 
-### 运维最佳实践
+## Related Projects
 
-#### 集群管理
-- 使用 Kafka Manager 管理集群
-- 启用 Cruise Control 自动平衡
-- 定期检查集群健康状态
-- 监控集群性能指标
+| Project | Description |
+|---------|-------------|
+| [OpenSaola Operator](https://github.com/harmonycloud/opensaola) | Core Kubernetes operator for middleware lifecycle management |
+| [saola-cli](https://github.com/harmonycloud/saola-cli) | Command-line tool for middleware management |
+| [PostgreSQL](https://github.com/harmonycloud/postgresql) | PostgreSQL database package |
+| [MySQL](https://github.com/harmonycloud/mysql) | MySQL database package |
+| [Redis](https://github.com/harmonycloud/redis) | Redis in-memory data store package |
+| [Elasticsearch](https://github.com/harmonycloud/elasticsearch) | Elasticsearch search engine package |
+| [ZooKeeper](https://github.com/harmonycloud/zookeeper) | Apache ZooKeeper coordination service package |
+| [RabbitMQ](https://github.com/harmonycloud/rabbitmq) | RabbitMQ message broker package |
 
-#### 数据管理
-- 配置合适的日志保留策略
-- 定期清理过期数据
-- 监控磁盘使用情况
-- 制定数据备份策略
+## License
 
-#### 故障处理
-- 建立监控体系
-- 制定故障处理流程
-- 定期演练故障恢复
-- 持续改进运维流程
-
-### 扩展和升级
-
-#### 水平扩展
-- 动态添加 Broker 节点
-- 重新平衡分区分布
-- 监控扩展后的性能
-- 调整资源配置
-
-#### 版本升级
-- 制定升级计划
-- 在测试环境验证
-- 分阶段升级
-- 准备回滚方案
-
-### 集成建议
-
-#### 应用集成
-- 选择合适的客户端库
-- 配置连接池
-- 实现重试机制
-- 监控客户端性能
-
-#### 数据管道
-- 设计合理的 Topic 结构
-- 配置适当的序列化格式
-- 实现数据验证
-- 建立数据血缘关系
-
-### 注意事项
-
-1. **ZooKeeper 依赖**: 确保 ZooKeeper 集群稳定运行
-2. **网络延迟**: 考虑网络延迟对性能的影响
-3. **数据一致性**: 合理配置 ACK 级别
-4. **监控覆盖**: 确保关键指标都有监控覆盖
-5. **文档维护**: 及时更新配置文档和操作手册
-6. **版本兼容性**: 确保客户端与 Kafka 版本兼容
-7. **资源规划**: 根据业务量合理规划资源
-8. **备份策略**: 制定数据备份和恢复策略
-
-通过遵循以上建议，可以确保 Kafka 在生产环境中的稳定运行和最佳性能，为应用程序提供可靠的消息传递和流处理服务。
+This project is licensed under the [Apache License 2.0](LICENSE).
