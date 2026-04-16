@@ -1,3 +1,5 @@
+[English](README.md) | [中文](README_zh.md)
+
 # Apache Kafka
 
 Distributed streaming platform for high-throughput, low-latency data pipelines on Kubernetes.
