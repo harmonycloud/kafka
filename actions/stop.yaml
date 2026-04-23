@@ -9,14 +9,6 @@ spec:
   actionType: "stop"
   necessary: {}
   steps:
-    - name: getBaselineName
-      output:
-        type: "string"
-        expose: true
-      cmd:
-        command:
-          - |
-            kubectl get mid {{ .Globe.MiddlewareName }} -n {{ .Globe.Namespace }} -o jsonpath='{.metadata.labels.middleware\.cn/definition}'
     - name: stop
       output:
         type: "string"
@@ -24,10 +16,7 @@ spec:
       cmd:
         command:
           - |
-            {{- if eq .Step.getBaselineName.output "kafka-cluster" -}}
-            kubectl patch mid {{ .Globe.MiddlewareName }} -n {{ .Globe.Namespace }} --type=merge -p '{"spec":{"necessary":{"resource":{"kafka":{"replicas":0}}}}}'
-            {{- else if eq .Step.getBaselineName.output "kafka-cluster-active" -}}
-            kubectl patch mid {{ .Globe.MiddlewareName }} -n {{ .Globe.Namespace }} --type=merge -p '{"spec":{"necessary":{"resource":{"kafka":{"replicas":0}}}}}'
-            {{- else -}}
-            kubectl patch mid {{ .Globe.MiddlewareName }} -n {{ .Globe.Namespace }} --type=merge -p '{"spec":{"necessary":{"resource":{"kafka":{"replicas":0}}}}}'
-            {{- end -}}
+            # kafka broker（kafka）+ 辅助组件（manager/exporter/cruiseControl）全部置 0
+            # necessary 路径是面向 UI 的主副本字段；parameters 下的几个 replicas 是 baseline 硬编码
+            # 已固化在 mid 里，必须在此直接 patch 绕开 MergeMap 的固化问题
+            kubectl patch mid {{ .Globe.MiddlewareName }} -n {{ .Globe.Namespace }} --type=merge -p '{"spec":{"necessary":{"resource":{"kafka":{"replicas":0}}},"parameters":{"managerReplicas":0,"exporterReplicas":0,"cruiseControl":{"replicas":0}}}}'
