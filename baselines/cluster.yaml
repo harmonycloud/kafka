@@ -242,7 +242,7 @@ spec:
       user: admin
       pwd: "Hc@Cloud01"
     zookeeperSvc: '"{{ .Necessary.zookeeper.address }}:{{ .Necessary.zookeeper.port }}{{ if hasKey .Necessary.zookeeper "path" }}{{ .Necessary.zookeeper.path }}{{ end }}"'
-    zookeeperAuthEnable: false
+    zookeeperAuthEnable: true
     limits:
       cpu: '"{{ .Necessary.resource.kafka.limits.cpu }}"'
       memory: '"{{ .Necessary.resource.kafka.limits.memory }}"'
