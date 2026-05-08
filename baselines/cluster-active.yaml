@@ -57,6 +57,14 @@ spec:
       parameters:
         mechanisms: "SCRAM-SHA-256"
       exposed: false
+    - name: pre-kafka-zookeeper-acl
+      parameters:
+        enable: false
+        zookeeper:
+          acl:
+            user: super
+            password: Hc@Cloud01
+      exposed: false
     - name: pre-kafka-jvm
       parameters:
         resources:
@@ -120,7 +128,7 @@ spec:
                 - name: Zookeeper
                   value: '"{{ .Necessary.zookeeper.address }}:{{ .Necessary.zookeeper.port }}{{ if hasKey .Necessary.zookeeper "path" }}{{ .Necessary.zookeeper.path }}{{ end }}"'
                 imagePullPolicy: IfNotPresent
-                image: "{{ .Necessary.repository }}/kafka-init:c5bb3"
+                image: "{{ .Necessary.repository }}/kafka-init:b8085"
                 name: init
                 resources:
                   limits:
@@ -175,7 +183,7 @@ spec:
       value: Asia/Shanghai
     imagePolicy: IfNotPresent
     brokerImage: '{{ .Necessary.repository }}/kafka:{{ if contains "3.1" .Necessary.version }}v3.1-3{{ else }}3.9.1{{ end }}'
-    initImage: "{{ .Necessary.repository }}/kafka-init:c5bb3"
+    initImage: "{{ .Necessary.repository }}/kafka-init:b8085"
     brokerCmNm: "{{ .Globe.Name }}-kafka-config"
     brokerLogCmNm: "{{ .Globe.Name }}-kafka-log4j"
     cruiseControl:

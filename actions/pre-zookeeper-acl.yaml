@@ -1,0 +1,88 @@
+apiVersion: middleware.cn/v1
+kind: MiddlewareActionBaseline
+metadata:
+  name: pre-kafka-zookeeper-acl
+spec:
+  baselineType: "PreAction"
+  actionType: "pre-zookeeper-acl"
+  necessary:
+    enable: "bool"
+    zookeeper:
+      acl:
+        user: ""
+        password: ""
+  steps:
+    - name: zookeeper-acl
+      type: "KubectlEdit" # KubectlGet、KubectlEdit、KubectlExec、Exec、HTTP
+      cue: |
+        output: {
+          spec: parameters.spec
+        }
+        parameters: {
+          spec: {
+            {{- if .Necessary.enable }}
+            parameters: {
+              zookeeperAuthEnable: true
+              statefulsetComponent: {
+                broker: {
+                  spec: {
+                    template: {
+                      spec: {
+                        initContainers: [
+                          {
+                            name: "init"
+                            volumeMounts: [
+                              {
+                                name: "kafka-client-jaas-config"
+                                mountPath: "/opt/kafka-config/kafka_client_jaas.conf"
+                                subPath: "kafka_client_jaas.conf"
+                              },
+                            ]
+                          },
+                        ]
+                        volumes: [
+                          {
+                            name: "kafka-client-jaas-config"
+                            configMap: {
+                              name: "{{ .Globe.Name }}-kafka-client-jaas-config"
+                            }
+                          },
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+            configurations: [
+              {
+                name: "kafka-config"
+                values: {
+                  zookeeper: {
+                    acl: {
+                      enable: true
+                    }
+                  }
+                }
+              },
+              {
+                name: "kafka-client-sasl-config"
+                values: {
+                  zookeeper: {
+                    acl: {
+                      user: "{{ .Necessary.zookeeper.acl.user }}"
+                      password: "{{ .Necessary.zookeeper.acl.password }}"
+                    }
+                  }
+                }
+              },
+            ]
+            {{- end }}
+          }
+          resource: {
+            apiversion: "middleware.cn/v1"
+            kind: "Middleware"
+            name: "{{ .Globe.Name }}"
+            namespace: "{{ .Globe.Namespace }}"
+          }
+        }
