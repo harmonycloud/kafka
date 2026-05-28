@@ -45,13 +45,25 @@ spec:
       exposed: true
     - name: pre-kafka-affinity
       parameters:
-        podAntiAffinityTopologKey: "kubernetes.io/hostname"
-        podAntiAffinity: "soft"
-        nodeAffinity: { }
+        podAntiAffinityTopologKey: "topology.kubernetes.io/zone"
+        podAntiAffinity: "hard"
+        disableHostnameTopologySpread: true
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: topology.kubernetes.io/zone
+                    operator: NotIn
+                    values:
+                      - zoneC
       exposed: true
     - name: pre-kafka-tolerations
       parameters:
-        tolerations: [ ]
+        tolerations:
+          - effect: NoSchedule
+            key: harm.cn/type
+            operator: Equal
+            value: active-active
       exposed: true
     - name: pre-kafka-sasl
       parameters:
@@ -89,33 +101,6 @@ spec:
             metadata:
             spec:
               serviceAccountName: "{{ .Globe.Name }}-sa"
-              affinity:
-                nodeAffinity:
-                  requiredDuringSchedulingIgnoredDuringExecution:
-                    nodeSelectorTerms:
-                      - matchExpressions:
-                          - key: topology.kubernetes.io/zone
-                            operator: NotIn
-                            values:
-                              - zoneC
-              tolerations:
-                - effect: NoSchedule
-                  key: harm.cn/type
-                  operator: Equal
-                  value: active-active
-              topologySpreadConstraints:
-                - maxSkew: 1
-                  topologyKey: topology.kubernetes.io/zone
-                  whenUnsatisfiable: DoNotSchedule
-                  labelSelector:
-                    matchLabels:
-                      app: "{{ .Globe.Name }}"
-                - maxSkew: 1
-                  topologyKey: kubernetes.io/hostname
-                  whenUnsatisfiable: DoNotSchedule
-                  labelSelector:
-                    matchLabels:
-                      app: "{{ .Globe.Name }}"
               initContainers:
               - command:
                 - /bin/bash
