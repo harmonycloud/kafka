@@ -5,7 +5,7 @@ metadata:
   annotations:
     baselineName: "Cluster A-A"
     description: "Cluster Mode Baseline, incorporating core functionality and essential dependencies, is tailored for rapid deployment and fundamental application scenarios. It delivers stable and reliable performance, and is designed for ease of extension and maintenance."
-    active: "2"
+    active: "3"
 spec:
   operatorBaseline:
     name: kafka-operator-standard
@@ -45,13 +45,25 @@ spec:
       exposed: true
     - name: pre-kafka-affinity
       parameters:
-        podAntiAffinityTopologKey: "kubernetes.io/hostname"
-        podAntiAffinity: "soft"
-        nodeAffinity: { }
+        podAntiAffinityTopologKey: "topology.kubernetes.io/zone"
+        podAntiAffinity: "hard"
+        disableHostnameTopologySpread: true
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: topology.kubernetes.io/zone
+                    operator: NotIn
+                    values:
+                      - zoneC
       exposed: true
     - name: pre-kafka-tolerations
       parameters:
-        tolerations: [ ]
+        tolerations:
+          - effect: NoSchedule
+            key: harm.cn/type
+            operator: Equal
+            value: active-active
       exposed: true
     - name: pre-kafka-sasl
       parameters:
