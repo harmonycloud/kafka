@@ -59,11 +59,7 @@ spec:
       exposed: true
     - name: pre-kafka-tolerations
       parameters:
-        tolerations:
-          - effect: NoSchedule
-            key: harm.cn/type
-            operator: Equal
-            value: active-active
+        tolerations: []
       exposed: true
     - name: pre-kafka-sasl
       parameters:
